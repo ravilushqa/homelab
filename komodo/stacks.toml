@@ -73,20 +73,6 @@ environment = """
 CLOUDFLARE_API_TOKEN = [[CF_DNS_API_TOKEN]]
 """
 
-[[stack]]
-name = "ha-wall-panel"
-description = "Home Assistant wall panel dashboard"
-tags = ["infra", "home-automation"]
-auto_update = true
-[stack.config]
-server_id = "Local"
-repo = "ravilushqa/homelab"
-branch = "main"
-run_directory = "komodo/stacks/ha-wall-panel"
-environment = """
-GITHUB_PAT = [[GITHUB_PAT]]
-"""
-
 # ─── Monitoring ──────────────────────────────────────────────────
 
 [[stack]]

@@ -278,7 +278,6 @@ Application stacks:
 - `glance` — personal dashboard at `glance.ravil.space`
 - `free-games-claimer` — free games claimer noVNC UI at `fgc.ravil.space`
 - `guest-door-access` — guest door access app at `guest-access.ravil.space` (currently scaled to 0)
-- `ha-wall-panel` — Home Assistant wall panel at `ha-dashboard.ravil.space`
 - `isponsorblocktv` — SponsorBlock for YouTube on TVs, no hostname (config in `komodo/stacks/isponsorblocktv/config.json`)
 - `it-tools` — utility toolbox at `it-tools.ravil.space`
 - `immich` — photo management at `immich.ravil.space`
