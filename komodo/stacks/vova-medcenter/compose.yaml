@@ -19,7 +19,7 @@ services:
       retries: 30
 
   backend:
-    image: ghcr.io/zent7/vova-medcenter-backend:0cc8d8325d0e7dd87eb82a36e5afb3949ef16cb1@sha256:40656b315637b9034c37fb5f275d261457cd63e038a8b4b026b58705a3056500
+    image: ghcr.io/zent7/vova-medcenter-backend:a29a435292944923151111dff3ed78d0177ed7e8@sha256:2808fa49ec776a42186ea43513584c201627ea54980b0c9eeb16b366beb45788
     pull_policy: always
     container_name: vova-medcenter-backend
     mem_limit: 512m
@@ -42,7 +42,7 @@ services:
       - "traefik.enable=false"
 
   frontend:
-    image: ghcr.io/zent7/vova-medcenter-frontend:0cc8d8325d0e7dd87eb82a36e5afb3949ef16cb1@sha256:3c1fd3485d7d178f45e2fb5c06588d62a6fc267385319f7daafa6378f0e6821e
+    image: ghcr.io/zent7/vova-medcenter-frontend:a29a435292944923151111dff3ed78d0177ed7e8@sha256:10b776cf9850753af2a5e2b7978c4ad48a40b871a97a263cb19ee920d3f91bc7
     pull_policy: always
     container_name: vova-medcenter-frontend
     mem_limit: 128m
@@ -77,7 +77,7 @@ services:
       frontend:
         condition: service_healthy
     environment:
-      EXPECTED_REVISION: 0cc8d8325d0e7dd87eb82a36e5afb3949ef16cb1
+      EXPECTED_REVISION: a29a435292944923151111dff3ed78d0177ed7e8
     command:
       - /bin/sh
       - -ec
