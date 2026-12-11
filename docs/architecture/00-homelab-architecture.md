@@ -307,6 +307,9 @@ Platform/support stacks:
   Meals: auto-confirm mode (`HEALTH_CORE_MEAL_AUTOCONFIRM`, no Telegram bot): the agent token logs meals over MCP without a
   confirmation step; the nutrition app polls health-core and writes them to Health Connect, with a meal type
   (breakfast/lunch/dinner/snack, given by the agent or inferred from the local start time)
+- `still-relay` — cloud hub of the Still focus app (`ravilushqa/still`, `relay/`): one focus watch shared by the phone, the Mac
+  agent and the browser extension. Public only `/v1/` on `still.ravil.space` (no OIDC, bearer token checked against
+  `STILL_RELAY_TOKEN_DIGESTS`, SSE at `/v1/events`); state in the `data` volume; image tag pinned (`auto_update = false`)
 - `grafana-lgtm` — local LGTM observability stack plus cAdvisor and Docker socket proxy
 - `github-runner` — ephemeral self-hosted GitHub Actions runner
 - `pocketid` — PocketID OIDC provider at `pocketid.ravil.space` (migrated from LXC `104`)

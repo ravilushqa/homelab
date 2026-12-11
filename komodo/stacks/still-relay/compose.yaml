@@ -1,0 +1,43 @@
+# still-relay: cloud hub of «Штиль» (source of truth: ravilushqa/still relay/,
+# protocol in docs/contract.md). Keeps one focus watch for the phone, the Mac
+# agent and the browser extension. Public on its own host under /v1/ only.
+services:
+  still-relay:
+    # Pinned on purpose (auto_update = false in stacks.toml): bump the sha by hand.
+    # Built by ravilushqa/still .github/workflows/relay.yml. If the GHCR package is
+    # private, the Komodo host's `docker login ghcr.io` must be able to read it.
+    image: ghcr.io/ravilushqa/still-relay:${STILL_RELAY_IMAGE_TAG:?pin an image tag (sha-...)}
+    container_name: still-relay
+    restart: unless-stopped
+    environment:
+      ENV: production
+      # SHA-256 (hex) of the clients' bearer token, comma-separated for several.
+      # The relay refuses to start in production without it.
+      RELAY_TOKEN_DIGESTS: ${STILL_RELAY_TOKEN_DIGESTS:?STILL_RELAY_TOKEN_DIGESTS is required}
+      RELAY_DATA_DIR: /data
+    volumes:
+      - data:/data
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      # No OIDC: the Android app, the Mac agent and the browser extension can't do OAuth;
+      # the relay checks a bearer token against RELAY_TOKEN_DIGESTS on every /v1 route.
+      # Only /v1/ is public; the debug port (8081: probes, metrics, pprof) has no route.
+      - "traefik.http.routers.still-relay.rule=Host(`still.ravil.space`) && PathPrefix(`/v1/`)"
+      - "traefik.http.routers.still-relay.entrypoints=websecure"
+      - "traefik.http.routers.still-relay.tls.certresolver=cloudflare"
+      - "traefik.http.routers.still-relay.middlewares=still-relay-ratelimit@docker"
+      # A few clients each heartbeat every 30 s; this only stops floods.
+      - "traefik.http.middlewares.still-relay-ratelimit.ratelimit.average=30"
+      - "traefik.http.middlewares.still-relay-ratelimit.ratelimit.burst=60"
+      - "traefik.http.services.still-relay.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik_default"
+
+volumes:
+  data:
+
+networks:
+  traefik:
+    name: traefik_default
+    external: true
