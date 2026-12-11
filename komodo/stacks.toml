@@ -379,6 +379,22 @@ HEALTH_CORE_MEAL_AUTOCONFIRM = true
 """
 
 [[stack]]
+name = "still-relay"
+description = "Still relay: one focus watch for the phone, the Mac agent and the browser"
+tags = ["apps"]
+# The image tag is pinned on purpose (STILL_RELAY_IMAGE_TAG): bump it in this file
+auto_update = false
+[stack.config]
+server_id = "Local"
+repo = "ravilushqa/homelab"
+branch = "main"
+run_directory = "komodo/stacks/still-relay"
+environment = """
+STILL_RELAY_IMAGE_TAG = sha-1dc8f1f04211686e249ffc75dfafdd9613b58409
+STILL_RELAY_TOKEN_DIGESTS = [[STILL_RELAY_TOKEN_DIGESTS]]
+"""
+
+[[stack]]
 name = "guest-door-access"
 description = "Public guest door access app for HomeExchange guests"
 tags = ["home-assistant", "guest-access"]
