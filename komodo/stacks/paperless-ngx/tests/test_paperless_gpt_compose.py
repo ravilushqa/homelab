@@ -30,5 +30,19 @@ class PaperlessGPTComposeTests(unittest.TestCase):
                 self.assertEqual(env.get(key), value)
 
 
+class PaperlessWebserverAllowedHostsTests(unittest.TestCase):
+    def test_internal_service_hostname_is_allowed(self):
+        # paperless-gpt and the password watchdog call http://webserver:8000;
+        # Django rejects that Host header (HTTP 400) unless it is allowed.
+        compose = yaml.safe_load((Path(__file__).resolve().parents[1] / "compose.yaml").read_text())
+        env = compose["services"]["webserver"]["environment"]
+        self.assertEqual(env.get("PAPERLESS_URL"), "https://paperless.ravil.space")
+        hosts = [h.strip() for h in str(env.get("PAPERLESS_ALLOWED_HOSTS", "")).split(",")]
+        self.assertNotIn("*", hosts)
+        for host in ("paperless.ravil.space", "localhost", "webserver"):
+            with self.subTest(host=host):
+                self.assertIn(host, hosts)
+
+
 if __name__ == "__main__":
     unittest.main()
