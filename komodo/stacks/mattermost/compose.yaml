@@ -13,7 +13,7 @@ services:
       - default
 
   mattermost:
-    image: mattermost/mattermost-team-edition:12.1.1
+    image: mattermost/mattermost-team-edition:12.2.0
     container_name: mattermost
     restart: unless-stopped
     depends_on:
