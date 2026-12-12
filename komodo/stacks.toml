@@ -485,10 +485,12 @@ run_directory = "komodo/stacks/changedetection"
 name = "wedding"
 description = "Wedding invitation site (static, public)"
 tags = ["apps"]
-# :latest is rebuilt by ravilushqa/tanya-ravil-wedding on every push; Komodo pulls it
-auto_update = true
 [stack.config]
 server_id = "Local"
 repo = "ravilushqa/homelab"
 branch = "main"
 run_directory = "komodo/stacks/wedding"
+# :latest is rebuilt by ravilushqa/tanya-ravil-wedding on every push. Komodo reads these
+# two only inside [stack.config]: it polls the image (KOMODO_RESOURCE_POLL_INTERVAL) and redeploys
+poll_for_updates = true
+auto_update = true
