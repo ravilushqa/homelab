@@ -1,0 +1,30 @@
+services:
+  deeptutor:
+    image: ghcr.io/hkuds/deeptutor:1.7.6
+    container_name: deeptutor
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+      # Referenced by name from DeepTutor's provider settings (api_key_env), never stored in the repo
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+    volumes:
+      - deeptutor_data:/app/data
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.deeptutor.rule=Host(`deeptutor.ravil.space`)"
+      - "traefik.http.routers.deeptutor.entrypoints=websecure"
+      - "traefik.http.routers.deeptutor.tls.certresolver=cloudflare"
+      - "traefik.http.routers.deeptutor.middlewares=oidc-auth@docker"
+      # Next.js frontend; it proxies /api and /ws to the backend inside the container
+      - "traefik.http.services.deeptutor.loadbalancer.server.port=3782"
+      - "traefik.docker.network=traefik_default"
+
+volumes:
+  deeptutor_data:
+
+networks:
+  traefik:
+    name: traefik_default
+    external: true

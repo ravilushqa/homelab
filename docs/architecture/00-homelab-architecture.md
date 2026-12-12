@@ -274,6 +274,7 @@ Application stacks:
 - `bytestash` — snippet manager at `bytestash.ravil.space`
 - `changedetection` — website change monitoring at `changedetection.ravil.space` (migrated from LXC 106)
 - `cloudflare-ddns` — keeps `*.ravil.space` on the dynamic public IPv4 (reuses the Traefik ACME token `CF_DNS_API_TOKEN`)
+- `deeptutor` — DeepTutor AI tutor at `deeptutor.ravil.space` (OpenRouter models)
 - `dozzle` — Docker log viewer at `dozzle.ravil.space`
 - `glance` — personal dashboard at `glance.ravil.space`
 - `free-games-claimer` — free games claimer noVNC UI at `fgc.ravil.space`
