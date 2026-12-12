@@ -440,6 +440,20 @@ OPENROUTER_API_KEY = [[LLM_COUNCIL_OPENROUTER_API_KEY]]
 """
 
 [[stack]]
+name = "deeptutor"
+description = "DeepTutor AI tutor (German B1 prep, migrated from fluent)"
+tags = ["ai", "tools"]
+auto_update = true
+[stack.config]
+server_id = "Local"
+repo = "ravilushqa/homelab"
+branch = "main"
+run_directory = "komodo/stacks/deeptutor"
+environment = """
+OPENROUTER_API_KEY = [[LLM_COUNCIL_OPENROUTER_API_KEY]]
+"""
+
+[[stack]]
 name = "openhands"
 description = "OpenHands - AI autonomous coding agent"
 tags = ["ai", "tools"]
