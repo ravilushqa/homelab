@@ -480,3 +480,15 @@ server_id = "Local"
 repo = "ravilushqa/homelab"
 branch = "main"
 run_directory = "komodo/stacks/changedetection"
+
+[[stack]]
+name = "wedding"
+description = "Wedding invitation site (static, public)"
+tags = ["apps"]
+# :latest is rebuilt by ravilushqa/tanya-ravil-wedding on every push; Komodo pulls it
+auto_update = true
+[stack.config]
+server_id = "Local"
+repo = "ravilushqa/homelab"
+branch = "main"
+run_directory = "komodo/stacks/wedding"
