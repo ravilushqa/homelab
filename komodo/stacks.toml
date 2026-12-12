@@ -443,7 +443,6 @@ OPENROUTER_API_KEY = [[LLM_COUNCIL_OPENROUTER_API_KEY]]
 name = "deeptutor"
 description = "DeepTutor AI tutor (German B1 prep, migrated from fluent)"
 tags = ["ai", "tools"]
-auto_update = true
 [stack.config]
 server_id = "Local"
 repo = "ravilushqa/homelab"
