@@ -1,0 +1,19 @@
+# Static wedding invitation site (nginx). The image is built from the private repo
+# ravilushqa/tanya-ravil-wedding (site/ only) and published to GHCR on every push to main.
+services:
+  wedding:
+    image: ghcr.io/ravilushqa/tanya-ravil-wedding:latest
+    container_name: wedding
+    restart: unless-stopped
+    networks:
+      - traefik_default
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.wedding.rule=Host(`wedding.ravil.space`)
+      - traefik.http.routers.wedding.entrypoints=websecure
+      - traefik.http.routers.wedding.tls.certresolver=cloudflare
+      - traefik.http.services.wedding.loadbalancer.server.port=80
+
+networks:
+  traefik_default:
+    external: true

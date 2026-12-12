@@ -310,6 +310,8 @@ Platform/support stacks:
 - `still-relay` — cloud hub of the Still focus app (`ravilushqa/still`, `relay/`): one focus watch shared by the phone, the Mac
   agent and the browser extension. Public only `/v1/` on `still.ravil.space` (no OIDC, bearer token checked against
   `STILL_RELAY_TOKEN_DIGESTS`, SSE at `/v1/events`); state in the `data` volume; image tag pinned (`auto_update = false`)
+- `wedding` — static wedding invitation site at `wedding.ravil.space` (nginx image `ghcr.io/ravilushqa/tanya-ravil-wedding:latest`,
+  built from the private repo on every push; public, no OIDC; `auto_update = true`)
 - `grafana-lgtm` — local LGTM observability stack plus cAdvisor and Docker socket proxy
 - `github-runner` — ephemeral self-hosted GitHub Actions runner
 - `pocketid` — PocketID OIDC provider at `pocketid.ravil.space` (migrated from LXC `104`)
