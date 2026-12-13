@@ -1,6 +1,6 @@
 services:
   deeptutor:
-    image: ghcr.io/hkuds/deeptutor:1.7.6
+    image: ghcr.io/hkuds/deeptutor:1.7.7
     container_name: deeptutor
     restart: unless-stopped
     environment:
