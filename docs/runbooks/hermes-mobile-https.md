@@ -12,18 +12,37 @@ client; the mobile app version has not been identified. Never put passwords, tok
 ## Status: NOT deployable yet (PR #957 is a draft)
 
 Merging the route to `main` deploys it (the traefik stack redeploys and the file provider picks the route up), so
-PR #957 stays a **draft**, unmerged and without automerge, until every blocker below is cleared. Current state:
-the stage-1 exclusions (PR #958, merged as `252d706`) are deployed by CI; the stage-2 gate change and the Hermes route
-in this PR are **not** merged or live.
+PR #957 stays a **draft**, unmerged and without automerge, until the open items below are cleared and the operator
+explicitly approves publication. Current state: the stage-1 exclusions (PR #958, merged as `252d706`) are deployed by
+CI; the stage-2 gate change and the Hermes route in this PR are **not** merged or live. `dashboard.public_url` is
+still **unset**.
+
+Server-side gates (passed):
 
 1. **Stage 1 live (PR #958):** merged and CI-deployed; the running Traefik has all six expected `ignoreURLs[0..5]`
-   labels (verified read-only). **Still open:** the Umami positive-control smoke
-   (`docs/runbooks/hermes-privacy-bootstrap.md`, step 2) is **inconclusive** and under investigation.
-2. **Phone gate:** native Android **login over the LAN** (`http://192.168.1.65:9119`) is confirmed by Ravil. Chat and
-   WebSocket reconnect (screen off/on, app backgrounded) are **not** confirmed, on the LAN or through the public
-   route. Backend checks (LAN password login, API 200 vs anonymous 401, WS ticket, authorized WS connect) passed.
-3. **Stage-2 gate green:** `privacy_gate_check.py` from this branch passes both its source and live halves against
-   the running Traefik. **Passes** since the #958 deploy (before it, SOURCE PASS / LIVE FAIL by design).
+   labels. The Umami positive-control smoke **passed** (`docs/runbooks/hermes-privacy-bootstrap.md`, step 2): with
+   the same standard Android browser User-Agent, the ordinary control produced **1** event and the auth callback,
+   `/api/ws` and file-ticket download requests produced **0** each. A separate ordinary control with the old custom
+   User-Agent produced **0**, so acceptance depends on the User-Agent. All five requests returned `200`.
+2. **Stage-2 gate green:** `privacy_gate_check.py` from this branch passes both its source and live halves (all six
+   `ignoreURLs[0..5]` plus the accesslog drop flags) against the running Traefik since the #958 deploy (before it,
+   SOURCE PASS / LIVE FAIL by design).
+3. **Backend chat and reconnect (LAN, native auth):** a real end-to-end run against `http://192.168.1.65:9119`
+   passed: password login → session cookie → WS ticket → `/api/ws` → `session.create` (profile `homelab`) →
+   `prompt.submit` returned the exact reply `HERMES_MOBILE_OK`; the socket was closed, a new ticket fetched with the
+   same cookie, `session.resume` kept the history, and a second prompt returned the exact reply `HERMES_RECONNECT_OK`.
+   Both `message.complete` events had status `complete` and no `failure_reason`. Earlier backend checks (API 200 vs
+   anonymous 401, WS ticket, authorized WS connect) also passed. This validates the server protocol only, **not**
+   the Android app UI and not cellular.
+
+Still open (not waived):
+
+4. **Phone gate:** native Android **login over the LAN** is confirmed by Ravil. Chat and WebSocket reconnect **in the
+   Android app UI** (screen off/on, app backgrounded) are **not** confirmed, on the LAN or through the public route,
+   and nothing on cellular has been tested. The pre-publication phone gate still stands. The operator may decide to
+   approve publishing first and finishing the phone UI check right after the HTTPS rollout (rollout step 6); that
+   decision has **not** been made.
+5. **Publication approval:** marking #957 ready and merging it needs explicit operator approval.
 
 ## Privacy: Umami analytics and Hermes URLs
 
@@ -61,13 +80,15 @@ gate that required new labels in the same change that ships them could never pas
 
 **Bootstrap (resolved):** before #958 was deployed the running Traefik had only `[0..2]` and this branch's live gate
 failed by design; it now passes. Never make `[3..5]` optional or bypass the gate. Merge order:
-#958 → CI deploy → verify live (labels done; Umami smoke pending) → this PR.
+#958 → CI deploy → verify live (labels and Umami smoke done) → this PR (after the phone gate or an explicit operator
+decision on it, and publication approval).
 
-## Rollout (later approved stage, after all blockers clear)
+## Rollout (later approved stage, after the open items clear)
 
 All changes go Git → reviewed PR → approved merge → CI (`Komodo Deploy`). No manual Traefik/Komodo edits.
 
-1. Confirm stage 1 (#958) is live and verified, and the phone gate (chat + reconnect) has passed.
+1. Confirm stage 1 (#958) is live and verified (done), and that the phone gate (app UI chat + reconnect) has passed,
+   or that the operator has explicitly approved finishing it after the rollout (step 6). Do not assume either.
 2. Run the stage-2 privacy gate from this branch; both halves must pass. Without `--live-host`, the live half fails
    closed by design, so pass the Traefik host as in the script header:
    ```bash
@@ -92,7 +113,8 @@ All changes go Git → reviewed PR → approved merge → CI (`Komodo Deploy`). 
    - Traefik access log: requests show up with query strings dropped. Umami: no auth, WS or ticket URLs recorded;
      ordinary pages still tracked.
    - Phone on **cellular** (Wi-Fi off): log in, chat, then force a reconnect (toggle airplane mode, background the app)
-     and confirm the chat resumes.
+     and confirm the chat resumes in the app UI. This is the final phone UI/cellular end-to-end check and is pending;
+     the LAN backend run does not stand in for it.
 
 ## Rollback
 
