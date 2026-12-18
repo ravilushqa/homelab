@@ -9,80 +9,92 @@ deliberately no PocketID/OIDC and no Traefik BasicAuth on this router. That is t
 (keep a single, native auth layer the Android client is known to handle), not a proven limitation of every Android
 client; the mobile app version has not been identified. Never put passwords, tokens, token hashes or local credential paths in this repo.
 
-## Status: NOT deployable yet
+## Status: NOT deployable yet (PR #957 is a draft)
 
-Merging the route to `main` deploys it (the traefik stack redeploys and the file provider picks the route up), so the
-PR stays unmerged, without automerge, until every gate below passes. Merge blockers:
+Merging the route to `main` deploys it (the traefik stack redeploys and the file provider picks the route up), so
+PR #957 stays a **draft**, unmerged and without automerge, until every blocker below is cleared. **None of the
+protection described here is live yet:** the stage-1 exclusions (PR #958) are not merged or deployed, and the
+stage-2 gate change in this PR is not merged.
 
-1. **Phone LAN gate** (not done yet): on the phone, on Wi-Fi, against `http://192.168.1.65:9119`, log in with the
-   password and hold a chat, including a reconnect (screen off/on, app backgrounded). Only the backend side
-   (LAN password login, API 200 vs anonymous 401, WS ticket, authorized WS connect) has been verified.
-2. **Umami analytics gate** (unresolved, see below; with fix A, its stage 1 must be merged and verified live first).
+1. **Stage 1 live (PR #958):** merged through CI, deployed, and verified in the running Traefik
+   (`docs/runbooks/hermes-privacy-bootstrap.md`, step 2). Not done yet.
+2. **Phone gate:** native Android **login over the LAN** (`http://192.168.1.65:9119`) is confirmed by Ravil. Chat and
+   WebSocket reconnect (screen off/on, app backgrounded) are **not** confirmed, on the LAN or through the public
+   route. Backend checks (LAN password login, API 200 vs anonymous 401, WS ticket, authorized WS connect) passed.
+3. **Stage-2 gate green:** `privacy_gate_check.py` from this branch passes both its source and live halves against
+   the running Traefik. Until stage 1 is live, it gives **SOURCE PASS / LIVE FAIL**, by design (see below).
 
-## Privacy: Umami may record Hermes URLs (merge blocker)
+## Privacy: Umami analytics and Hermes URLs
 
-The `websecure` entrypoint applies `crowdsec@docker,umami@docker` to every router, including file-provider ones, so
-the global Umami feeder (`traefik-umami-feeder` v1.4.0, `createNewWebsites=true`) sees every Hermes request URL
-(`req.URL.String()`, path + query). This is a risk, not an observed leak. In v1.4.0 (`response_wrapper.go`) the
-submission happens on `WriteHeader`/`Write`, filtered by `shouldTrackStatus`, and `Hijack` delegates to the underlying
-writer, so a successful WebSocket upgrade is not guaranteed to be recorded; a query-string WS ticket could still be
-recorded on other paths (failed/non-upgraded handshakes). Native-auth redirects and any other query-bearing HTTP
-request need the same privacy review. The access-log `queryparameters/headers defaultmode=drop` flags only cover the
-access log; they guarantee nothing for analytics. The plugin can only filter by `ignoreURLs`, `ignoreUserAgents`,
-`ignoreIPs` and `websites`; it has no hostname denylist, and a router cannot opt out of entrypoint middlewares.
-`privacy_gate_check.py` only checks the existing health-core exclusions, so it passing says nothing about Hermes.
+The `websecure` entrypoint applies `crowdsec@docker,umami@docker` to every router, including file-provider ones, and a
+router cannot opt out of entrypoint middlewares. The global Umami feeder (`traefik-umami-feeder` v1.4.0,
+`createNewWebsites=true`) builds the tracked URL from `req.URL.String()` (path + query) and submits it from the
+response writer (`WriteHeader`/`Write`, filtered by `shouldTrackStatus`). `Hijack` delegates to the underlying writer,
+so a successful WebSocket upgrade may not produce a feed entry at all; a failed or non-upgraded handshake, and
+ordinary HTTP requests, can be recorded. Hermes carries credentials and one-use tickets in some URLs (`?ticket=`,
+`?token=`, OAuth `?code=&state=`, `?relay_ticket=`), and the native auth flow can put values in the query string. That is a
+**potential** exposure risk; **no leak has been observed.** The access-log `queryparameters/headers defaultmode=drop`
+flags only cover the Traefik access log; they do nothing for analytics. The plugin has no hostname denylist.
 
-Pick one minimal fix, get explicit approval, and add a test for it before merging (do not widen global patterns
-silently or redesign ingress):
+The approved fix is path-scoped `ignoreURLs` exclusions, shipped in two stages so CI never has to bypass its own gate
+(`Komodo Deploy` runs `privacy_gate_check.py` against the **currently running** Traefik before it deploys traefik, so a
+gate that required new labels in the same change that ships them could never pass):
 
-- **A. Scoped `ignoreURLs` (preferred if the paths are distinctive):** exact, anchored patterns for the Hermes
-  WebSocket/ticket (and other query-bearing) path(s), with `(\?.*)?$`, in the style of the health-core exclusions in
-  `komodo/stacks/traefik/compose.yaml`. Read the exact paths from the Hermes dashboard source, don't guess them.
-  These patterns are path-only, so they also exclude the same paths on every other host: list that in the PR. This
-  still records non-ticket Hermes page views in Umami. If that's not acceptable, use B or C.
+1. **Stage 1, PR #958 (ready, not merged, not deployed):** adds `ignoreURLs[3]` (auth: `/login`, `/auth/**`,
+   `/api/auth/**`), `[4]` (exact WebSocket endpoints) and `[5]` (ticket helpers/redeem paths, `/api/relay/**`,
+   `/api/plugins/**`) to `komodo/stacks/traefik/compose.yaml`, with `test_hermes_privacy.py`. No Hermes route.
+   The required gate still checks only `[0..2]`. Path-only, so these paths are untracked on **every** hostname
+   (accepted). Other Hermes pages and APIs (`/`, `/chat`, `/api/sessions`, ...) are still tracked as page views.
+2. **Stage 2, this PR #957 (draft):** adds the `hermes` route and makes `privacy_gate_check.py` require
+   `ignoreURLs[3]`, `[4]` and `[5]` **exactly**, in addition to `[0..2]`, in both halves:
+   - **source:** each label in `services.traefik.labels` of the traefik compose must equal the expected pattern after
+     Compose `$$` → `$`, and pass synthetic positive/negative URL samples. Missing, commented-out, tampered or
+     too-broad values fail. Duplicate YAML keys fail.
+   - **live:** the allowlisted extraction reads only the running state, the six `ignoreURLs[0..5]` labels (by exact key)
+     and the accesslog drop/override/conflict/duplicate evidence of the running `traefik` container. It never prints
+     raw `docker inspect`, env or logs. A stopped container, a label that is absent, empty or different, a lost
+     query/header drop flag, duplicate keys, extraction errors or empty output fail closed.
+   - The `--routers` check for health-core still accepts only the `[0..2]` paths; the Hermes exclusions do not widen it.
+   - `test_hermes_privacy.py` still forbids any Hermes Komodo stack or Docker-label route, allows only the reviewed
+     `hermes` file-provider router, and requires the gate to enforce all three exclusions while that route exists.
 
-  `Komodo Deploy` runs `privacy_gate_check.py` against the **old live** Traefik before deploying traefik, so a gate
-  that requires the new labels in the same change can never pass (bootstrap deadlock). Ship A in two separate
-  Git → reviewed PR → approved merge → CI stages, with no bypass and no manual deployment:
-  1. **Stage 1 (Hermes route absent):** add only the new exclusion labels to the traefik compose, with tests. The
-     gate still requires only the old, known-live exclusions. After the CI deploy, verify the new exclusions are
-     present in the running Traefik.
-  2. **Stage 2 (this PR, after stage 1 is live and the phone LAN gate has passed):** extend `privacy_gate_check.py`
-     so the new labels are required (positive/negative samples), and add the `hermes` route. Until then this PR stays
-     draft and blocked.
-- **B. Keep the ticket out of the URL:** if Hermes can send the WS ticket in a header or subprotocol instead of the
-  query string, change that in Hermes (outside this repo). Analytics then only see paths.
-- **C. Upstream/fork the feeder** with a host denylist and pin that version. Bigger change, separate PR.
+**Known bootstrap:** today's running Traefik has only `[0..2]`, so this branch's live gate fails until #958 is
+deployed and verified. That is expected. Do not make `[3..5]` optional and do not bypass the gate. Merge order:
+#958 → CI deploy → verify live → this PR.
 
-## Rollout (after both gates pass)
+## Rollout (later approved stage, after all blockers clear)
 
 All changes go Git → reviewed PR → approved merge → CI (`Komodo Deploy`). No manual Traefik/Komodo edits.
 
-1. On the Hermes host (outside this repo), set `dashboard.public_url=https://hermes.ravil.space` **before** any HTTPS
-   check, so the dashboard generates the right origin/redirect/WS URLs. Keep the password provider and the existing
-   token as they are.
-2. Before merging, run the privacy gate (CI runs it again before and after the traefik deploy). Without
-   `--live-host`, the live half fails closed by design, so pass the Traefik host as in the script header:
+1. Confirm stage 1 (#958) is live and verified, and the phone gate (chat + reconnect) has passed.
+2. Run the stage-2 privacy gate from this branch; both halves must pass. Without `--live-host`, the live half fails
+   closed by design, so pass the Traefik host as in the script header:
    ```bash
    python3 .github/scripts/privacy_gate_check.py --source komodo/stacks/traefik/compose.yaml \
      --ssh-user <user> --live-host <traefik-host>
    python3 -m unittest discover -s .github/scripts -p 'test_*.py'
    ```
-   CI runs only `test_vpn_gate.py`, so run the full suite (including `test_hermes_route.py`) locally.
-3. Merge after approval; watch the `Komodo Deploy` run (pre-deploy privacy gate → traefik deploy → post-deploy gate).
-4. Run the post-deploy privacy gate against the live host as well (`--ssh-user` / `--live-host`, see the script header).
-5. Verify each item separately and record the result. None of them stands in for another:
+   CI runs only `test_vpn_gate.py`, so run the full suite locally.
+3. Only in this approved rollout stage, on the Hermes host (outside this repo), set
+   `dashboard.public_url=https://hermes.ravil.space` **before** any HTTPS check, so the dashboard generates the right
+   origin/redirect/WS URLs. It is **unset** today; do not set it earlier. Keep the password provider and the existing
+   token as they are.
+4. Mark #957 ready, merge after approval, and watch the `Komodo Deploy` run (pre-deploy privacy gate → traefik deploy
+   → post-deploy gate).
+5. Run the post-deploy privacy gate against the live host as well (`--ssh-user` / `--live-host`).
+6. Verify each item separately and record the result. None of them stands in for another:
    - `dig +short hermes.ravil.space` gives the WAN IP publicly and `192.168.1.166` on the LAN, and the cert is valid.
    - Anonymous: a protected API path over `https://hermes.ravil.space` returns `401` (not 200, not an OIDC redirect).
    - Password login sets the session cookie; a WS ticket can be fetched with it and the WebSocket connects via
      `wss://hermes.ravil.space`.
    - The existing token still works.
-   - Traefik access log: requests show up with query strings dropped. Umami: no WS tickets recorded (whichever
-     fix was chosen).
+   - Traefik access log: requests show up with query strings dropped. Umami: no auth, WS or ticket URLs recorded;
+     ordinary pages still tracked.
    - Phone on **cellular** (Wi-Fi off): log in, chat, then force a reconnect (toggle airplane mode, background the app)
      and confirm the chat resumes.
 
 ## Rollback
 
 Revert the route commit via PR. Merging it redeploys traefik without the `hermes` router. Hermes on the LAN
-(`192.168.1.65:9119`) is unaffected.
+(`192.168.1.65:9119`) is unaffected. Keep the `[3..5]` exclusions and their gate requirement; removing them is a
+separate reviewed change.

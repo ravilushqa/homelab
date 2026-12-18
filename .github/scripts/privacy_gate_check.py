@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """
 Privacy gate verification for the Health Connect routes (health-core; formerly
-health-connect-bridge).
+health-connect-bridge) and the Hermes auth/WebSocket/ticket paths.
+
+Required Umami ignoreURLs (source AND live, exact):
+  [0..2] health-core ingest + nutrition queue/ack
+  [3..5] Hermes auth, WebSocket and ticket/proxy paths
+         (docs/runbooks/hermes-privacy-bootstrap.md). Shipped by stage 1 (PR #958);
+         required from stage 2 (PR #957). Until #958 is deployed and verified, the
+         live check FAILS by design (the running Traefik only has [0..2]).
 
 Usage:
   python3 privacy_gate_check.py --source komodo/stacks/traefik/compose.yaml
@@ -29,12 +36,13 @@ Router check (--routers):
   - Each rule must be a single conjunction (no ||, no negation) with exactly one
     exact Path(`...`) (no PathPrefix/PathRegexp) and a Host(`...`)
   - Each Path must be excluded from Umami by a required ignoreURLs pattern
-    (the Umami plugin matches the path, not the host, so any host is covered)
+    [0..2] (the Umami plugin matches the path, not the host, so any host is
+    covered; the Hermes exclusions [3..5] never widen what these routers may serve)
   - No routers found: FAIL CLOSED
 
 Live check:
   - SSHes to the Traefik host (user@host)
-  - Extracts ONLY: container running state, three required ignoreURLs labels,
+  - Extracts ONLY: container running state, six required ignoreURLs labels,
     two accesslog defaultmode flags, and per-field override presence
     via narrow allowlisted docker inspect --format commands
     (never raw inspect, env, or full command dump)
@@ -110,7 +118,39 @@ _REQUIRED_IGNORE_URLS = [
         ["/nutrition/ack", "/nutrition/ack?retry=1"],
         ["/nutrition/ackx", "/nutrition/ack/extra", "/other"],
     ),
+    # Hermes (stage 2, PR #957). Samples use synthetic markers only and are a
+    # subset of the stage-1 contract in test_hermes_privacy.py.
+    (
+        "ignoreURLs[3]",
+        r"^/(login|(api/)?auth(/[^?]*)?)(\?.*)?$",
+        ["/login", "/auth/native/token", "/api/auth",
+         "/auth/callback?code=SYNTHETIC-TOKEN-MARKER&state=SYNTHETIC-TICKET-MARKER",
+         "/api/auth/ws-ticket?x=SYNTHETIC-TICKET-MARKER"],
+        ["/loginx", "/authorize", "/api/authx", "/x/auth/login", "/chat"],
+    ),
+    (
+        "ignoreURLs[4]",
+        r"^/api/(ws|pty|console|pub|events|host-terminal|display/ws|audio/(transcribe|speak)-stream)(\?.*)?$",
+        ["/api/ws", "/api/ws?ticket=SYNTHETIC-TICKET-MARKER",
+         "/api/pty?token=SYNTHETIC-TOKEN-MARKER&resume=r", "/api/display/ws",
+         "/api/audio/transcribe-stream?ticket=SYNTHETIC-TICKET-MARKER"],
+        ["/api/wsx", "/api/ws/extra", "/api/public", "/api/display", "/prefix/api/ws"],
+    ),
+    (
+        "ignoreURLs[5]",
+        r"^/api/(webapp/socket-ticket|files/(ticket|download|stream)|fs/download|(relay|plugins)/[^?]*)(\?.*)?$",
+        ["/api/webapp/socket-ticket",
+         "/api/files/download?token=SYNTHETIC-TOKEN-MARKER&path=%2Ftmp%2Fa",
+         "/api/fs/download?path=a&ticket=SYNTHETIC-TICKET-MARKER",
+         "/api/relay/conn-1/api/ws?relay_ticket=SYNTHETIC-TICKET-MARKER",
+         "/api/plugins/kanban/ws"],
+        ["/api/relay", "/api/plugins", "/api/files/read?path=a", "/api/fs/rename",
+         "/api/webapp/socket-ticket/x"],
+    ),
 ]
+
+# Router check (--routers) only accepts the health-core paths.
+_ROUTER_IGNORE_URLS = _REQUIRED_IGNORE_URLS[:3]
 
 _UMAMI_LABEL_PREFIX = (
     "traefik.http.middlewares.umami.plugin.umami-feeder."
@@ -360,8 +400,8 @@ def _collect_router_rules(yaml_text: str) -> tuple:
 
 
 def _path_is_excluded(path: str) -> bool:
-    """True if a required Umami ignoreURLs pattern excludes this exact path."""
-    return any(re.match(expected, path) for _, expected, _, _ in _REQUIRED_IGNORE_URLS)
+    """True if a health-core Umami ignoreURLs pattern excludes this exact path."""
+    return any(re.match(expected, path) for _, expected, _, _ in _ROUTER_IGNORE_URLS)
 
 
 def check_routers(compose_path: str) -> tuple:
@@ -409,7 +449,7 @@ def check_routers(compose_path: str) -> tuple:
 
 # ── Live SSH check ────────────────────────────────────────────────────────────
 
-# SSH extraction script: extracts ONLY container running state, three allowlisted
+# SSH extraction script: extracts ONLY container running state, six allowlisted
 # label values, two specific accesslog flag checks, and per-field override detection.
 # Never outputs full inspect, env, raw command array, or secrets.
 # Output format: KEY=VALUE lines (one per item).
@@ -511,6 +551,9 @@ printf 'running=%s\n' "$(docker inspect --format '{{.State.Running}}' "$TRAEFIK_
 printf 'ignoreURLs[0]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[0]')"
 printf 'ignoreURLs[1]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[1]')"
 printf 'ignoreURLs[2]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[2]')"
+printf 'ignoreURLs[3]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[3]')"
+printf 'ignoreURLs[4]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[4]')"
+printf 'ignoreURLs[5]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[5]')"
 printf 'qp_drop=%s\n' "$(_cmd_has_exact_flag '--accesslog.fields.queryparameters.defaultmode=drop')"
 printf 'hd_drop=%s\n' "$(_cmd_has_exact_flag '--accesslog.fields.headers.defaultmode=drop')"
 printf 'qp_override=%s\n' "$(_cmd_has_qp_field_override)"

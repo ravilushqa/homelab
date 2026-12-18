@@ -30,7 +30,9 @@ Scope notes:
   query strings out of the Traefik access log. It does not affect Umami, and these labels do not affect logs.
 
 Tests: `python3 -m unittest discover -s .github/scripts -p 'test_*.py'`. `test_hermes_privacy.py` checks
-the exact label values, matches and lookalikes using synthetic markers, that `[0..2]` are unchanged, and that no Hermes route exists.
+the exact label values, matches and lookalikes using synthetic markers, and that `[0..2]` are unchanged. In stage 2 it
+also forbids any Hermes Komodo stack or Docker-label route, allows only the reviewed `hermes` file-provider router, and
+requires the gate to enforce `[3..5]` while that route exists.
 
 ## Rollout (staged; do not reorder)
 
@@ -49,8 +51,10 @@ the exact label values, matches and lookalikes using synthetic markers, that `[0
    Each value must equal the normalized pattern in `test_hermes_privacy.py` `EXPECTED`, ending in a single `$`.
    Then send one request to an excluded path and one to an ordinary path on an existing host, and confirm in Umami
    that only the ordinary one appears.
-3. **Stage 2 (PR #957), only after step 2:** make the gate require `[3..5]` (source and live) and add
-   the Hermes route.
+3. **Stage 2 (PR #957, draft), only after step 2:** the gate requires `[3..5]` exactly (source and live) on top of
+   `[0..2]`, and the Hermes route is added. This is implemented on the #957 branch but **not live**. Until stage 1
+   is deployed, its live half fails by design (the running Traefik only has `[0..2]`); never make `[3..5]`
+   optional to get past that. Details: `docs/runbooks/hermes-mobile-https.md`.
 
 ## Open blockers
 
