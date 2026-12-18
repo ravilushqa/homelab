@@ -52,12 +52,13 @@ requires the gate to enforce `[3..5]` while that route exists.
    Then send one request to an excluded path and one to an ordinary path on an existing host, and confirm in Umami
    that only the ordinary one appears.
 3. **Stage 2 (PR #957, draft), only after step 2:** the gate requires `[3..5]` exactly (source and live) on top of
-   `[0..2]`, and the Hermes route is added. This is implemented on the #957 branch but **not live**. Until stage 1
-   is deployed, its live half fails by design (the running Traefik only has `[0..2]`); never make `[3..5]`
-   optional to get past that. Details: `docs/runbooks/hermes-mobile-https.md`.
+   `[0..2]`, and the Hermes route is added. This is implemented on the #957 branch but **not live**. Since the
+   stage-1 deploy its source and live halves both pass; never make `[3..5]` optional.
+   Details: `docs/runbooks/hermes-mobile-https.md`.
 
 ## Open blockers
 
 - Native Android LAN **login only** is confirmed (by Ravil). Chat and WebSocket reconnect are
   **not** confirmed yet, neither on LAN nor through the public route; check both in stage 2.
-- The live Umami check in step 2 has not been run yet; it is pending the stage-1 deploy.
+- Stage 1 (PR #958, `252d706`) is CI-deployed and the label check in step 2 passed (all six `ignoreURLs[0..5]` in
+  the running Traefik). The Umami positive-control smoke in step 2 is **inconclusive** and still under investigation.

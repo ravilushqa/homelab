@@ -12,17 +12,18 @@ client; the mobile app version has not been identified. Never put passwords, tok
 ## Status: NOT deployable yet (PR #957 is a draft)
 
 Merging the route to `main` deploys it (the traefik stack redeploys and the file provider picks the route up), so
-PR #957 stays a **draft**, unmerged and without automerge, until every blocker below is cleared. **None of the
-protection described here is live yet:** the stage-1 exclusions (PR #958) are not merged or deployed, and the
-stage-2 gate change in this PR is not merged.
+PR #957 stays a **draft**, unmerged and without automerge, until every blocker below is cleared. Current state:
+the stage-1 exclusions (PR #958, merged as `252d706`) are deployed by CI; the stage-2 gate change and the Hermes route
+in this PR are **not** merged or live.
 
-1. **Stage 1 live (PR #958):** merged through CI, deployed, and verified in the running Traefik
-   (`docs/runbooks/hermes-privacy-bootstrap.md`, step 2). Not done yet.
+1. **Stage 1 live (PR #958):** merged and CI-deployed; the running Traefik has all six expected `ignoreURLs[0..5]`
+   labels (verified read-only). **Still open:** the Umami positive-control smoke
+   (`docs/runbooks/hermes-privacy-bootstrap.md`, step 2) is **inconclusive** and under investigation.
 2. **Phone gate:** native Android **login over the LAN** (`http://192.168.1.65:9119`) is confirmed by Ravil. Chat and
    WebSocket reconnect (screen off/on, app backgrounded) are **not** confirmed, on the LAN or through the public
    route. Backend checks (LAN password login, API 200 vs anonymous 401, WS ticket, authorized WS connect) passed.
 3. **Stage-2 gate green:** `privacy_gate_check.py` from this branch passes both its source and live halves against
-   the running Traefik. Until stage 1 is live, it gives **SOURCE PASS / LIVE FAIL**, by design (see below).
+   the running Traefik. **Passes** since the #958 deploy (before it, SOURCE PASS / LIVE FAIL by design).
 
 ## Privacy: Umami analytics and Hermes URLs
 
@@ -40,7 +41,7 @@ The approved fix is path-scoped `ignoreURLs` exclusions, shipped in two stages s
 (`Komodo Deploy` runs `privacy_gate_check.py` against the **currently running** Traefik before it deploys traefik, so a
 gate that required new labels in the same change that ships them could never pass):
 
-1. **Stage 1, PR #958 (ready, not merged, not deployed):** adds `ignoreURLs[3]` (auth: `/login`, `/auth/**`,
+1. **Stage 1, PR #958 (merged `252d706`, CI-deployed):** adds `ignoreURLs[3]` (auth: `/login`, `/auth/**`,
    `/api/auth/**`), `[4]` (exact WebSocket endpoints) and `[5]` (ticket helpers/redeem paths, `/api/relay/**`,
    `/api/plugins/**`) to `komodo/stacks/traefik/compose.yaml`, with `test_hermes_privacy.py`. No Hermes route.
    The required gate still checks only `[0..2]`. Path-only, so these paths are untracked on **every** hostname
@@ -58,9 +59,9 @@ gate that required new labels in the same change that ships them could never pas
    - `test_hermes_privacy.py` still forbids any Hermes Komodo stack or Docker-label route, allows only the reviewed
      `hermes` file-provider router, and requires the gate to enforce all three exclusions while that route exists.
 
-**Known bootstrap:** today's running Traefik has only `[0..2]`, so this branch's live gate fails until #958 is
-deployed and verified. That is expected. Do not make `[3..5]` optional and do not bypass the gate. Merge order:
-#958 → CI deploy → verify live → this PR.
+**Bootstrap (resolved):** before #958 was deployed the running Traefik had only `[0..2]` and this branch's live gate
+failed by design; it now passes. Never make `[3..5]` optional or bypass the gate. Merge order:
+#958 → CI deploy → verify live (labels done; Umami smoke pending) → this PR.
 
 ## Rollout (later approved stage, after all blockers clear)
 
