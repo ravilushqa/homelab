@@ -111,6 +111,12 @@ services:
       # Gate: traefik must deploy and confirm these exclusions are active first.
       - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[1]=^/nutrition/queue(\\?.*)?$$"
       - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[2]=^/nutrition/ack(\\?.*)?$$"
+      # Hermes auth, WebSocket and ticket paths (credentials/tickets ride in the query).
+      # Path-only, so they apply on EVERY hostname. Must be live BEFORE Hermes is routed.
+      # See docs/runbooks/hermes-privacy-bootstrap.md; tests: .github/scripts/test_hermes_privacy.py
+      - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[3]=^/(login|(api/)?auth(/[^?]*)?)(\\?.*)?$$"
+      - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[4]=^/api/(ws|pty|console|pub|events|host-terminal|display/ws|audio/(transcribe|speak)-stream)(\\?.*)?$$"
+      - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[5]=^/api/(webapp/socket-ticket|files/(ticket|download|stream)|fs/download|(relay|plugins)/[^?]*)(\\?.*)?$$"
       # CrowdSec bouncer: 403 for IPs banned locally or on the community blocklist.
       # Stream mode pulls the ban list every 60s, so requests never wait on CrowdSec.
       - "traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.enabled=true"
