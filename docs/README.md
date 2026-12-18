@@ -5,6 +5,7 @@
 - [Network Diagram](diagrams/network/homelab-network.html) — standalone rendered topology (open the file in a browser)
 - [Bootstrap](runbooks/bootstrap.md) — rebuild the Talos cluster from scratch
 - [Troubleshooting](runbooks/troubleshooting.md) — where to look when something is down
+- [Hermes mobile HTTPS](runbooks/hermes-mobile-https.md) — gated rollout of `hermes.ravil.space` for Android
 - [ADRs](adr/README.md) — recorded architecture decisions
 
 ## Architecture at a glance

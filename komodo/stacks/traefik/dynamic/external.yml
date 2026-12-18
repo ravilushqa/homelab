@@ -9,6 +9,15 @@ http:
       tls: { certResolver: cloudflare }
       service: ha
 
+    # No OIDC/BasicAuth — Hermes dashboard has its own auth (password login +
+    # token) and the Android client can't pass an interactive interceptor.
+    # Rollout gates: docs/runbooks/hermes-mobile-https.md
+    hermes:
+      rule: Host(`hermes.ravil.space`)
+      entryPoints: [websecure]
+      tls: { certResolver: cloudflare }
+      service: hermes
+
     # OIDC in front of PVE's own login. Terraform and cluster traffic reach
     # PVE directly on 192.168.1.100:8006, so they don't go through this
     proxmox:
@@ -31,6 +40,9 @@ http:
     ha:
       loadBalancer:
         servers: [{ url: "http://192.168.1.153:8123" }]
+    hermes:
+      loadBalancer:
+        servers: [{ url: "http://192.168.1.65:9119" }]
     proxmox:
       loadBalancer:
         serversTransport: proxmox
