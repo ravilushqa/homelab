@@ -1,6 +1,6 @@
 services:
   rsshub:
-    image: diygod/rsshub:latest@sha256:460ae7b8ec66aa06c90ab29fd4840b22efc92690cc7571dc68d30d01ca9c88b4
+    image: diygod/rsshub:latest@sha256:3616ad5f3ba0e430c57fc77fa30c0b33ecb905e96ea93ce948bf914712a5e0b1
     container_name: rsshub
     restart: unless-stopped
     ports:
