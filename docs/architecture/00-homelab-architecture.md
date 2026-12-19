@@ -300,7 +300,8 @@ Platform/support stacks:
 
 - `traefik` — Docker reverse proxy, OIDC middleware integration and CrowdSec (scanner bans); `traefik/dynamic/external.yml` also routes
   to non-Docker backends: Home Assistant (`ha`, → `192.168.1.153:8123`), Proxmox VE (`proxmox`, OIDC, → `192.168.1.100:8006`),
-  and PBS (`pbs`, OIDC, → `192.168.1.121:8007`)
+  and PBS (`pbs`, OIDC, → `192.168.1.121:8007`). A Hermes dashboard route (`hermes`, native auth, → `192.168.1.65:9119`)
+  is **proposed, not deployed**: Hermes stays LAN-only until the gates in `docs/runbooks/hermes-mobile-https.md` pass
 - `health-core` — Go core of the health agent (`ravilushqa/health-agent`); replaced `health-connect-bridge` on the Hermes LXC
   (retired, no longer routed). Public only exact routes on `health-core.ravil.space` (no OIDC, pre-shared tokens):
   `POST /ingest/health-connect` (`X-Health-Token`, HC Webhook app), `GET /nutrition/queue` and
@@ -422,9 +423,10 @@ and is referenced by the Traefik `oidc-auth` middleware, Komodo, Proxmox/PBS SSO
 2. Add/update the stack entry in `komodo/stacks.toml` (never `deploy = true`).
 3. Keep secrets in Komodo variables/secrets or stack-local `.env` files on the host, not in Git.
 4. On merge, `.github/workflows/komodo-deploy.yaml` runs the resource sync, destroys stacks removed from `stacks.toml` (`compose down`, volumes kept; the sync itself never deletes), then deploys changed stacks one by one.
-   Traefik deploys are wrapped in the health-connect Umami privacy gate (`.github/scripts/privacy_gate_check.py`),
+   Traefik deploys are wrapped in the Umami privacy gate (`.github/scripts/privacy_gate_check.py`: exact `ignoreURLs[0..2]`
+   for health-connect and `[3..5]` for Hermes auth/WebSocket/ticket paths, in the compose and the running Traefik),
    which `.github/workflows/privacy-gate.yaml` also runs nightly against the running Traefik. `health-core` deploys run it too,
-   with `--routers`: every router in its compose must be an exact `Path` the Umami exclusions cover.
+   with `--routers`: every router in its compose must be an exact `Path` the health-connect exclusions `[0..2]` cover.
 5. Verify container status, app logs, HTTPS status, and Docker Traefik access logs.
 
 ### Git workflow

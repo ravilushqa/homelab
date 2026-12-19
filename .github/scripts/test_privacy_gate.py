@@ -12,6 +12,7 @@ Tests:
 """
 
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -850,6 +851,9 @@ fi
             "ignoreURLs[0]=^/ingest/health-connect(\\?.*)?$\n"
             "ignoreURLs[1]=^/nutrition/queue(\\?.*)?$\n"
             "ignoreURLs[2]=^/nutrition/ack(\\?.*)?$\n"
+            "ignoreURLs[3]=^/(login|(api/)?auth(/[^?]*)?)(\\?.*)?$\n"
+            "ignoreURLs[4]=^/api/(ws|pty|console|pub|events|host-terminal|display/ws|audio/(transcribe|speak)-stream)(\\?.*)?$\n"
+            "ignoreURLs[5]=^/api/(webapp/socket-ticket|files/(ticket|download|stream)|fs/download|(relay|plugins)/[^?]*)(\\?.*)?$\n"
             "qp_drop=true\n"
             "hd_drop=true\n"
             "qp_override=error\n"
@@ -968,6 +972,337 @@ class TestRouterCheck(unittest.TestCase):
     def test_nightly_workflow_checks_health_core_routers(self):
         wf = (_REPO_ROOT / ".github/workflows/privacy-gate.yaml").read_text()
         self.assertIn("--routers komodo/stacks/health-core/compose.yaml", wf)
+
+
+
+# ── Stage 2: Hermes exclusions ignoreURLs[3..5] are required (source AND live) ──
+
+# Values as Docker stores them (after Compose `$$` -> `$`); what the live check reads.
+_HERMES_LIVE = {
+    3: r"^/(login|(api/)?auth(/[^?]*)?)(\?.*)?$",
+    4: r"^/api/(ws|pty|console|pub|events|host-terminal|display/ws|audio/(transcribe|speak)-stream)(\?.*)?$",
+    5: r"^/api/(webapp/socket-ticket|files/(ticket|download|stream)|fs/download|(relay|plugins)/[^?]*)(\?.*)?$",
+}
+_HEALTH_LIVE = {
+    0: r"^/ingest/health-connect(\?.*)?$",
+    1: r"^/nutrition/queue(\?.*)?$",
+    2: r"^/nutrition/ack(\?.*)?$",
+}
+_EVIDENCE_OK = {
+    "qp_drop": "true", "hd_drop": "true",
+    "qp_override": "false", "hd_override": "false",
+    "qp_conflict": "false", "hd_conflict": "false",
+    "qp_dup_drop": "false", "hd_dup_drop": "false",
+}
+_TRAEFIK_COMPOSE = _REPO_ROOT / "komodo/stacks/traefik/compose.yaml"
+
+
+def _healthy_live(**overrides):
+    """Healthy stage-2 SSH KEY=VALUE output; override=None drops the key."""
+    data = {"running": "true"}
+    for i, v in {**_HEALTH_LIVE, **_HERMES_LIVE}.items():
+        data[f"ignoreURLs[{i}]"] = v
+    data.update(_EVIDENCE_OK)
+    for k, v in overrides.items():
+        if v is None:
+            data.pop(k, None)
+        else:
+            data[k] = v
+    return "".join(f"{k}={v}\n" for k, v in data.items())
+
+
+def _check_live_text(text):
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
+        f.write(text)
+        fpath = f.name
+    try:
+        return check_live(host="(fixture)", fixture_path=fpath)
+    finally:
+        os.unlink(fpath)
+
+
+def _check_source_text(text):
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+        f.write(text)
+        fpath = f.name
+    try:
+        return check_source(fpath)
+    finally:
+        os.unlink(fpath)
+
+
+class TestHermesStage2Requirements(unittest.TestCase):
+    def test_required_set_is_exactly_zero_to_five(self):
+        self.assertEqual([s for s, _, _, _ in _REQUIRED_IGNORE_URLS],
+                         [f"ignoreURLs[{i}]" for i in range(6)])
+
+    def test_required_patterns_exact(self):
+        expected = {**_HEALTH_LIVE, **_HERMES_LIVE}
+        for i, (_, pattern, pos, neg) in enumerate(_REQUIRED_IGNORE_URLS):
+            with self.subTest(i=i):
+                self.assertEqual(pattern, expected[i])
+                self.assertTrue(pos and neg, "positive and negative samples required")
+
+    def test_hermes_samples_are_synthetic(self):
+        for _, _, pos, neg in _REQUIRED_IGNORE_URLS[3:]:
+            for url in pos + neg:
+                for m in re.findall(r"(?:ticket|token|code|state)=([^&]*)", url):
+                    self.assertTrue(m.startswith("SYNTHETIC-"), url)
+
+
+class TestHermesStage2Source(unittest.TestCase):
+    def _without(self, idx):
+        lines = _TRAEFIK_COMPOSE.read_text().splitlines()
+        out = [l for l in lines if f"ignoreURLs[{idx}]=" not in l]
+        self.assertEqual(len(out), len(lines) - 1)
+        return "\n".join(out)
+
+    def test_actual_compose_passes(self):
+        ok, msgs = check_source(str(_TRAEFIK_COMPOSE))
+        self.assertTrue(ok, "\n".join(msgs))
+        for i in (3, 4, 5):
+            self.assertTrue(any(f"OK  ignoreURLs[{i}]" in m for m in msgs), msgs)
+
+    def test_absent_label_fails(self):
+        for idx in (3, 4, 5):
+            with self.subTest(idx=idx):
+                ok, msgs = _check_source_text(self._without(idx))
+                self.assertFalse(ok)
+                self.assertTrue(any(f"missing label" in m and f"ignoreURLs[{idx}]" in m
+                                    for m in msgs), msgs)
+
+    def test_commented_label_fails(self):
+        text = _TRAEFIK_COMPOSE.read_text().replace(
+            '      - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[4]=',
+            '      # - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[4]=')
+        ok, _ = _check_source_text(text)
+        self.assertFalse(ok)
+
+    def test_tampered_label_fails(self):
+        tampers = {
+            3: ("(api/)?auth(/[^?]*)?", "(api/)?auth"),          # drops /auth/** subpaths
+            4: ("|pty|", "|"),                                     # drops /api/pty
+            5: ("(\\\\?.*)?$$", "$$"),                             # drops query support
+        }
+        for idx, (old, new) in tampers.items():
+            with self.subTest(idx=idx):
+                text = _TRAEFIK_COMPOSE.read_text()
+                line = next(l for l in text.splitlines() if f"ignoreURLs[{idx}]=" in l)
+                self.assertIn(old, line)
+                ok, msgs = _check_source_text(text.replace(line, line.replace(old, new, 1)))
+                self.assertFalse(ok, msgs)
+
+    def test_too_broad_label_fails(self):
+        text = _TRAEFIK_COMPOSE.read_text()
+        line = next(l for l in text.splitlines() if "ignoreURLs[5]=" in l)
+        broad = line.split("ignoreURLs[5]=")[0] + 'ignoreURLs[5]=^/api/.*$$"'
+        ok, _ = _check_source_text(text.replace(line, broad))
+        self.assertFalse(ok)
+
+    def test_old_only_compose_fails(self):
+        text = "\n".join(l for l in _TRAEFIK_COMPOSE.read_text().splitlines()
+                         if not any(f"ignoreURLs[{i}]=" in l for i in (3, 4, 5)))
+        ok, _ = _check_source_text(text)
+        self.assertFalse(ok)
+
+    def test_failure_messages_do_not_echo_values(self):
+        text = _TRAEFIK_COMPOSE.read_text()
+        line = next(l for l in text.splitlines() if "ignoreURLs[3]=" in l)
+        leaked = line.split("ignoreURLs[3]=")[0] + 'ignoreURLs[3]=^/SYNTHETIC-LEAK-MARKER$$"'
+        ok, msgs = _check_source_text(text.replace(line, leaked))
+        self.assertFalse(ok)
+        self.assertFalse(any("SYNTHETIC-LEAK-MARKER" in m for m in msgs), msgs)
+
+
+class TestHermesStage2Live(unittest.TestCase):
+    def test_healthy_passes(self):
+        ok, msgs = _check_live_text(_healthy_live())
+        self.assertTrue(ok, "\n".join(msgs))
+
+    def test_ok_fixture_carries_hermes_labels(self):
+        text = (_FIXTURES_DIR / "ssh_ok.txt").read_text()
+        for i, v in _HERMES_LIVE.items():
+            self.assertIn(f"ignoreURLs[{i}]={v}\n", text)
+
+    def test_stale_live_only_old_labels_fails(self):
+        """Current production before #958 is live: only [0..2] present."""
+        for empty in (True, False):
+            with self.subTest(empty_values=empty):
+                drop = {f"ignoreURLs[{i}]": ("" if empty else None) for i in (3, 4, 5)}
+                ok, msgs = _check_live_text(_healthy_live(**drop))
+                self.assertFalse(ok)
+                for i in (3, 4, 5):
+                    self.assertTrue(any(f"FAIL live ignoreURLs[{i}]" in m for m in msgs), msgs)
+
+    def test_stale_live_fixture_fails(self):
+        ok, msgs = check_live(host="(fixture)",
+                              fixture_path=str(_FIXTURES_DIR / "ssh_hermes_stale_live.txt"))
+        self.assertFalse(ok)
+        self.assertTrue(any("FAIL live ignoreURLs[3]" in m for m in msgs), msgs)
+
+    def test_each_absent_label_fails(self):
+        for i in (3, 4, 5):
+            for value in (None, ""):
+                with self.subTest(i=i, value=value):
+                    ok, _ = _check_live_text(_healthy_live(**{f"ignoreURLs[{i}]": value}))
+                    self.assertFalse(ok)
+
+    def test_tampered_label_fails(self):
+        tampered = {
+            3: r"^/(login|auth)(\?.*)?$",
+            4: r"^/api/ws(\?.*)?$",
+            5: r"^/api/.*$",
+        }
+        for i, v in tampered.items():
+            with self.subTest(i=i):
+                ok, msgs = _check_live_text(_healthy_live(**{f"ignoreURLs[{i}]": v}))
+                self.assertFalse(ok)
+                self.assertTrue(any(f"FAIL live ignoreURLs[{i}]" in m for m in msgs), msgs)
+
+    def test_suffix_appended_label_fails(self):
+        ok, _ = _check_live_text(_healthy_live(**{"ignoreURLs[4]": _HERMES_LIVE[4] + "x"}))
+        self.assertFalse(ok)
+
+    def test_lost_query_drop_fails(self):
+        for v in ("false", "error", None):
+            with self.subTest(qp_drop=v):
+                ok, _ = _check_live_text(_healthy_live(qp_drop=v))
+                self.assertFalse(ok)
+
+    def test_lost_header_drop_fails(self):
+        for v in ("false", "error", None):
+            with self.subTest(hd_drop=v):
+                ok, _ = _check_live_text(_healthy_live(hd_drop=v))
+                self.assertFalse(ok)
+
+    def test_stopped_container_fails(self):
+        for v in ("false", "", None):
+            with self.subTest(running=v):
+                ok, msgs = _check_live_text(_healthy_live(running=v))
+                self.assertFalse(ok)
+                self.assertTrue(any("not running" in m for m in msgs), msgs)
+
+    def test_stopped_fixture_has_healthy_labels(self):
+        text = (_FIXTURES_DIR / "ssh_stopped.txt").read_text()
+        self.assertIn("running=false\n", text)
+        for i, v in _HERMES_LIVE.items():
+            self.assertIn(f"ignoreURLs[{i}]={v}\n", text)
+
+    def test_duplicate_hermes_key_fails_closed(self):
+        text = _healthy_live() + f"ignoreURLs[3]={_HERMES_LIVE[3]}\n"
+        ok, msgs = _check_live_text(text)
+        self.assertFalse(ok)
+        self.assertTrue(any("duplicate" in m.lower() for m in msgs), msgs)
+
+    def test_failure_messages_do_not_echo_values(self):
+        ok, msgs = _check_live_text(_healthy_live(**{"ignoreURLs[5]": "^/SYNTHETIC-LEAK-MARKER$"}))
+        self.assertFalse(ok)
+        self.assertFalse(any("SYNTHETIC-LEAK-MARKER" in m for m in msgs), msgs)
+
+
+class TestHermesStage2Extraction(unittest.TestCase):
+    """Run the real extraction script against a fake `docker` (no real Docker/SSH)."""
+
+    _FAKE = r"""
+case "$*" in
+  *'.State.Running'*) echo "${FAKE_RUNNING:-true}" ;;
+  *'json .Config.Cmd'*) echo '["--accesslog=true","--accesslog.fields.queryparameters.defaultmode=drop","--accesslog.fields.headers.defaultmode=drop"]' ;;
+  *'ignoreURLs[0]'*) echo '^/ingest/health-connect(\?.*)?$' ;;
+  *'ignoreURLs[1]'*) echo '^/nutrition/queue(\?.*)?$' ;;
+  *'ignoreURLs[2]'*) echo '^/nutrition/ack(\?.*)?$' ;;
+  *'ignoreURLs[3]'*) [ -n "$FAKE_STALE" ] || echo '^/(login|(api/)?auth(/[^?]*)?)(\?.*)?$' ;;
+  *'ignoreURLs[4]'*) [ -n "$FAKE_STALE" ] || echo '^/api/(ws|pty|console|pub|events|host-terminal|display/ws|audio/(transcribe|speak)-stream)(\?.*)?$' ;;
+  *'ignoreURLs[5]'*) [ -n "$FAKE_STALE" ] || echo '^/api/(webapp/socket-ticket|files/(ticket|download|stream)|fs/download|(relay|plugins)/[^?]*)(\?.*)?$' ;;
+  *'.Config.Labels'*) echo '' ;;
+  *) echo "unexpected docker call" >&2; exit 1 ;;
+esac
+"""
+
+    def _extract(self, **env_extra):
+        from privacy_gate_check import _SSH_EXTRACT_SCRIPT
+        import shutil
+        tmpdir = tempfile.mkdtemp(prefix="test_fakedk_")
+        try:
+            fake = os.path.join(tmpdir, "docker")
+            with open(fake, "w") as f:
+                f.write("#!/bin/bash\n" + self._FAKE)
+            os.chmod(fake, 0o700)
+            env = dict(os.environ, PATH=tmpdir + ":" + os.environ.get("PATH", ""), **env_extra)
+            r = subprocess.run(["bash", "-s"], input=_SSH_EXTRACT_SCRIPT, capture_output=True,
+                               text=True, timeout=15, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+
+    def test_script_extracts_only_allowlisted_keys(self):
+        from privacy_gate_check import _parse_ssh_output
+        data, dups = _parse_ssh_output(self._extract().splitlines())
+        self.assertFalse(dups)
+        self.assertEqual(set(data), {"running", *(f"ignoreURLs[{i}]" for i in range(6)),
+                                     *_EVIDENCE_OK})
+
+    def test_script_reads_labels_by_exact_key(self):
+        from privacy_gate_check import _SSH_EXTRACT_SCRIPT
+        for i in range(6):
+            self.assertIn("_label 'traefik.http.middlewares.umami.plugin.umami-feeder."
+                          f"ignoreURLs[{i}]'", _SSH_EXTRACT_SCRIPT)
+        self.assertNotIn("{{json .Config.Labels}}", _SSH_EXTRACT_SCRIPT)
+        self.assertNotIn(".Config.Env", _SSH_EXTRACT_SCRIPT)
+        self.assertNotIn("docker logs", _SSH_EXTRACT_SCRIPT)
+
+    def test_healthy_fake_docker_passes_live(self):
+        ok, msgs = _check_live_text(self._extract())
+        self.assertTrue(ok, "\n".join(msgs))
+
+    def test_stale_fake_docker_fails_live(self):
+        ok, msgs = _check_live_text(self._extract(FAKE_STALE="1"))
+        self.assertFalse(ok)
+        for i in (3, 4, 5):
+            self.assertTrue(any(f"FAIL live ignoreURLs[{i}]" in m for m in msgs), msgs)
+
+    def test_stopped_fake_docker_fails_live(self):
+        ok, msgs = _check_live_text(self._extract(FAKE_RUNNING="false"))
+        self.assertFalse(ok)
+
+
+class TestHermesStage2CLI(unittest.TestCase):
+    def _run(self, fixture):
+        return subprocess.run(
+            [sys.executable, str(_GATE_SCRIPT), "--source", str(_TRAEFIK_COMPOSE),
+             "--ssh-fixture", str(fixture)],
+            capture_output=True, text=True, timeout=30)
+
+    def test_source_pass_live_fail_until_958_live(self):
+        r = self._run(_FIXTURES_DIR / "ssh_hermes_stale_live.txt")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn("Source check: PASSED", r.stdout)
+        self.assertIn("Live check (fixture): FAILED", r.stdout)
+        self.assertIn("FAIL live ignoreURLs[3]", r.stdout)
+        self.assertNotIn("cannot read SSH fixture", r.stdout)
+        self.assertIn("GATE FAILED", r.stdout)
+
+    def test_healthy_passes(self):
+        r = self._run(_FIXTURES_DIR / "ssh_ok.txt")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class TestRouterCheckStaysHealthOnly(unittest.TestCase):
+    """Hermes exclusions must not widen what health-core routers may serve."""
+
+    def test_hermes_paths_not_accepted_for_routers(self):
+        for path in ("/login", "/api/ws", "/api/auth/me", "/api/relay/x"):
+            with self.subTest(path=path):
+                doc = {"services": {"app": {"labels": [
+                    f"traefik.http.routers.r.rule=Host(`h.ravil.space`) && Path(`{path}`)"]}}}
+                with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+                    _yaml.safe_dump(doc, f)
+                    fpath = f.name
+                try:
+                    ok, _ = check_routers(fpath)
+                finally:
+                    os.unlink(fpath)
+                self.assertFalse(ok)
 
 
 if __name__ == "__main__":

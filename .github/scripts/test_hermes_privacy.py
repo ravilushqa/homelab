@@ -2,7 +2,9 @@
 Hermes privacy stage 1: Umami ignoreURLs[3..5] for Hermes auth, WebSocket and ticket paths.
 
 The exclusions land in the global `umami` middleware BEFORE any Hermes route is
-published (stage 2, PR #957). Path-based exclusions apply on every hostname.
+published. Stage 1 (PR #958) ships the labels; stage 2 (PR #957) adds the route and makes
+privacy_gate_check.py require [3..5] in source and live Traefik. Path-based exclusions
+apply on every hostname.
 All credentials below are synthetic markers, never real values.
 
   [3] auth:    /login, /auth namespace, /api/auth namespace
@@ -190,20 +192,60 @@ class TestStage1Scope(unittest.TestCase):
         self.assertIn("--entrypoints.websecure.http.middlewares=crowdsec@docker,umami@docker",
                       _labels()["command"])
 
-    def test_no_hermes_route_published(self):
-        # Stage 1 must not publish Hermes: no stack, router rule or file-provider route.
+    def test_no_hermes_stack_or_docker_route(self):
+        # Hermes runs outside Docker: no Komodo stack and no Docker-label router may publish it.
         # (Prose mentions such as honcho's description are not routes.)
         self.assertNotRegex(_STACKS_TOML.read_text(encoding="utf-8"),
                             r'(?im)^\s*name\s*=\s*"[^"]*hermes')
         self.assertFalse(any(_STACKS_DIR.glob("hermes*")))
         rule = re.compile(r"(?i)(rule|HostSNI|url)\W.*hermes|hermes.*\.ravil\.space")
-        for path in [_EXTERNAL_YML, *_STACKS_DIR.glob("*/compose.y*ml")]:
+        for path in _STACKS_DIR.glob("*/compose.y*ml"):
             for line in path.read_text(encoding="utf-8").splitlines():
                 if line.strip().startswith("#"):
                     continue
                 with self.subTest(path=path.name):
                     self.assertIsNone(rule.search(line), line)
 
+
+class TestStage2RouteRequiresExclusions(unittest.TestCase):
+    """Stage 2 (PR #957): the Hermes route may exist only while the gate requires [3..5]."""
+
+    def _hermes_routers(self):
+        import yaml
+        http = (yaml.safe_load(_EXTERNAL_YML.read_text(encoding="utf-8")) or {}).get("http") or {}
+        return {n: r for n, r in (http.get("routers") or {}).items()
+                if "hermes" in n.lower() or "hermes" in str(r.get("rule", "")).lower()}
+
+    def test_hermes_route_is_the_single_reviewed_router(self):
+        self.assertEqual(sorted(self._hermes_routers()), ["hermes"])
+
+    def test_gate_requires_all_three_hermes_exclusions(self):
+        if not self._hermes_routers():
+            self.skipTest("no Hermes route")
+        required = {s: p for s, p, _, _ in _REQUIRED_IGNORE_URLS}
+        for idx, expected in EXPECTED.items():
+            with self.subTest(idx=idx):
+                self.assertEqual(required.get(f"ignoreURLs[{idx}]"), expected)
+
+    def test_gate_samples_agree_with_stage1_contract(self):
+        by_suffix = {s: (pos, neg) for s, _, pos, neg in _REQUIRED_IGNORE_URLS}
+        for idx in EXPECTED:
+            pos, neg = by_suffix[f"ignoreURLs[{idx}]"]
+            with self.subTest(idx=idx):
+                self.assertTrue(set(pos) <= set(POSITIVE[idx]), pos)
+                self.assertTrue(set(neg) <= set(NEGATIVE_LOOKALIKES + ORDINARY), neg)
+
+    def test_source_gate_rejects_compose_without_hermes_exclusions(self):
+        import tempfile, os
+        text = "\n".join(l for l in _COMPOSE.read_text(encoding="utf-8").splitlines()
+                         if not any(f"ignoreURLs[{i}]=" in l for i in EXPECTED))
+        with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False) as f:
+            f.write(text)
+        try:
+            ok, _ = check_source(f.name)
+        finally:
+            os.unlink(f.name)
+        self.assertFalse(ok)
 
 if __name__ == "__main__":
     unittest.main()
