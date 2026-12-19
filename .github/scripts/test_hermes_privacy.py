@@ -113,7 +113,8 @@ def _ignore_labels():
 
 class TestHermesIgnoreLabels(unittest.TestCase):
     def test_exact_label_set(self):
-        self.assertEqual(sorted(_ignore_labels()), [0, 1, 2, 3, 4, 5])
+        # 0..2 and 6: health-core (privacy_gate_check.py); 3..5: Hermes.
+        self.assertEqual(sorted(_ignore_labels()), [0, 1, 2, 3, 4, 5, 6])
 
     def test_new_patterns_exact(self):
         labels = _ignore_labels()
@@ -124,8 +125,9 @@ class TestHermesIgnoreLabels(unittest.TestCase):
 
     def test_existing_health_labels_unchanged(self):
         labels = _ignore_labels()
-        for idx, (suffix, expected, _, _) in enumerate(_REQUIRED_IGNORE_URLS):
-            self.assertEqual(suffix, f"ignoreURLs[{idx}]")
+        for suffix, expected, _, _ in _REQUIRED_IGNORE_URLS:
+            idx = int(re.fullmatch(r"ignoreURLs\[(\d+)\]", suffix).group(1))
+            self.assertNotIn(idx, EXPECTED, "health-core and Hermes share an index")
             self.assertEqual(_normalize_compose_value(labels[idx]), expected)
 
     def test_compose_source_escaping(self):
