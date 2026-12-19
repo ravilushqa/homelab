@@ -2,5 +2,6 @@ running=true
 ignoreURLs[0]=^/ingest/health-connect(\?.*)?$
 ignoreURLs[1]=^/nutrition/queue(\?.*)?$
 ignoreURLs[2]=^/nutrition/ack(\?.*)?$
+ignoreURLs[6]=^/nutrition/meals(/cancel)?(\?.*)?$
 qp_drop=true
 hd_drop=true

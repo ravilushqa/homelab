@@ -375,6 +375,8 @@ HEALTH_CORE_INGEST_TOKEN = [[HEALTH_CORE_INGEST_TOKEN]]
 HEALTH_CORE_READ_TOKEN = [[HEALTH_CORE_READ_TOKEN]]
 HEALTH_CORE_AGENT_TOKEN = [[HEALTH_CORE_AGENT_TOKEN]]
 HEALTH_CORE_NUTRITION_TOKEN = [[HEALTH_CORE_NUTRITION_TOKEN]]
+# The Health Core app saves meals with its own button (health-agent ADR 0001, amendment 2).
+HEALTH_CORE_APP_MEALS = true
 # Meals are confirmed with a button in health-core's own bot (health-agent deploy/README.md §5).
 # The private chat with the bot has the user's id as its chat id.
 HEALTH_CORE_TELEGRAM_TOKEN = [[HEALTH_CORE_TELEGRAM_TOKEN]]

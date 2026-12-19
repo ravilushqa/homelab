@@ -110,6 +110,14 @@ _REQUIRED_IGNORE_URLS = [
         ["/nutrition/ack", "/nutrition/ack?retry=1"],
         ["/nutrition/ackx", "/nutrition/ack/extra", "/other"],
     ),
+    (
+        # The Health Core app's Save / Undo (health-agent docs/food-app-poc.md).
+        # [3..5] are Hermes' exclusions, hence 6.
+        "ignoreURLs[6]",
+        r"^/nutrition/meals(/cancel)?(\?.*)?$",
+        ["/nutrition/meals", "/nutrition/meals/cancel", "/nutrition/meals?x=1", "/nutrition/meals/cancel?x=1"],
+        ["/nutrition/mealsx", "/nutrition/meals/other", "/nutrition/meals/cancelx", "/other"],
+    ),
 ]
 
 _UMAMI_LABEL_PREFIX = (
@@ -511,6 +519,7 @@ printf 'running=%s\n' "$(docker inspect --format '{{.State.Running}}' "$TRAEFIK_
 printf 'ignoreURLs[0]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[0]')"
 printf 'ignoreURLs[1]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[1]')"
 printf 'ignoreURLs[2]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[2]')"
+printf 'ignoreURLs[6]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[6]')"
 printf 'qp_drop=%s\n' "$(_cmd_has_exact_flag '--accesslog.fields.queryparameters.defaultmode=drop')"
 printf 'hd_drop=%s\n' "$(_cmd_has_exact_flag '--accesslog.fields.headers.defaultmode=drop')"
 printf 'qp_override=%s\n' "$(_cmd_has_qp_field_override)"
