@@ -2,7 +2,7 @@
 # deploy/komodo/compose.yaml, deploy/README.md). It replaced health-connect-bridge (on
 # the Hermes LXC 114, now retired and unrouted). Public, on its own host: POST
 # /ingest/health-connect for the HC Webhook app, GET /nutrition/queue and POST
-# /nutrition/ack for the nutrition app.
+# /nutrition/ack for the nutrition app, POST /nutrition/meals[/cancel] for the app's meal screen.
 services:
   health-core:
     # Pinned on purpose (auto_update = false in stacks.toml): bump the sha by hand.
@@ -28,6 +28,9 @@ services:
       # asks the user to confirm.
       HEALTH_CORE_AGENT_TOKEN: ${HEALTH_CORE_AGENT_TOKEN:-}
       HEALTH_CORE_MEAL_AUTOCONFIRM: ${HEALTH_CORE_MEAL_AUTOCONFIRM:-false}
+      # The Health Core app's own Save / Undo of meals (POST /nutrition/meals[/cancel], the
+      # nutrition token; health-agent ADR 0001 amendment 2, docs/food-app-poc.md).
+      HEALTH_CORE_APP_MEALS: ${HEALTH_CORE_APP_MEALS:-false}
       HEALTH_CORE_TELEGRAM_TOKEN: ${HEALTH_CORE_TELEGRAM_TOKEN:-}
       HEALTH_CORE_TELEGRAM_CHAT_ID: ${HEALTH_CORE_TELEGRAM_CHAT_ID:-}
       HEALTH_CORE_TELEGRAM_ALLOWED_USERS: ${HEALTH_CORE_TELEGRAM_ALLOWED_USERS:-}
@@ -48,7 +51,7 @@ services:
       # X-Nutrition-Token (nutrition; without HEALTH_CORE_NUTRITION_TOKEN those routes are 404).
       # Exact Host + Path + Method like the bridge routes; anything else gets Traefik's 404.
       # PRIVACY: these paths are excluded from the global umami@docker middleware by path
-      # (ignoreURLs[0..2] in ../traefik/compose.yaml, any host). komodo-deploy.yaml runs
+      # (ignoreURLs[0..2] and [6] in ../traefik/compose.yaml, any host). komodo-deploy.yaml runs
       # .github/scripts/privacy_gate_check.py --routers on this file before every deploy:
       # every router here must use an exact Path covered by those exclusions.
       - "traefik.http.routers.health-core-ingest.rule=Host(`health-core.ravil.space`) && Path(`/ingest/health-connect`) && Method(`POST`)"
@@ -66,6 +69,17 @@ services:
       - "traefik.http.routers.health-core-nutrition-ack.tls.certresolver=cloudflare"
       - "traefik.http.routers.health-core-nutrition-ack.priority=200"
       - "traefik.http.routers.health-core-nutrition-ack.service=health-core"
+      # The app's meal Save / Undo (HEALTH_CORE_APP_MEALS); excluded from Umami by ignoreURLs[6].
+      - "traefik.http.routers.health-core-app-meal.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/meals`) && Method(`POST`)"
+      - "traefik.http.routers.health-core-app-meal.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-meal.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-meal.priority=200"
+      - "traefik.http.routers.health-core-app-meal.service=health-core"
+      - "traefik.http.routers.health-core-app-meal-cancel.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/meals/cancel`) && Method(`POST`)"
+      - "traefik.http.routers.health-core-app-meal-cancel.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-meal-cancel.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-meal-cancel.priority=200"
+      - "traefik.http.routers.health-core-app-meal-cancel.service=health-core"
       - "traefik.http.services.health-core.loadbalancer.server.port=8080"
       - "traefik.docker.network=traefik_default"
 

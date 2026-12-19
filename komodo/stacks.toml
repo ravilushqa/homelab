@@ -369,12 +369,14 @@ repo = "ravilushqa/homelab"
 branch = "main"
 run_directory = "komodo/stacks/health-core"
 environment = """
-HEALTH_CORE_IMAGE_TAG = sha-dd133cc916792d261ab915e64c0abeea1a00c0ae
+HEALTH_CORE_IMAGE_TAG = sha-bcaaf94cfe0989f274bc2983a1a4344f292915c8
 HEALTH_CORE_DB_PASSWORD = [[HEALTH_CORE_DB_PASSWORD]]
 HEALTH_CORE_INGEST_TOKEN = [[HEALTH_CORE_INGEST_TOKEN]]
 HEALTH_CORE_READ_TOKEN = [[HEALTH_CORE_READ_TOKEN]]
 HEALTH_CORE_AGENT_TOKEN = [[HEALTH_CORE_AGENT_TOKEN]]
 HEALTH_CORE_NUTRITION_TOKEN = [[HEALTH_CORE_NUTRITION_TOKEN]]
+# The Health Core app saves meals with its own button (health-agent ADR 0001, amendment 2).
+HEALTH_CORE_APP_MEALS = true
 # Meals are confirmed with a button in health-core's own bot (health-agent deploy/README.md §5).
 # The private chat with the bot has the user's id as its chat id.
 HEALTH_CORE_TELEGRAM_TOKEN = [[HEALTH_CORE_TELEGRAM_TOKEN]]
