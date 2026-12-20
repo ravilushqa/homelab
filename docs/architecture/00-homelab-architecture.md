@@ -304,7 +304,7 @@ Platform/support stacks:
 - `health-core` — Go core of the health agent (`ravilushqa/health-agent`); replaced `health-connect-bridge` on the Hermes LXC
   (retired, no longer routed). Public only exact routes on `health-core.ravil.space` (no OIDC, pre-shared tokens):
   `POST /ingest/health-connect` (`X-Health-Token`, HC Webhook app), `GET /nutrition/queue` and
-  `POST /nutrition/ack` (`X-Nutrition-Token`, nutrition app), `POST /nutrition/meals[/cancel]` (same token, the app's own meal Save / Undo, `HEALTH_CORE_APP_MEALS`); read API/MCP (`/v1/...`) LAN-only on `komodo.lan:8078`, with PostgreSQL; deployed continuously: Komodo polls the `:main` image tag and redeploys each new build of health-agent's `main` (`poll_for_updates` + `auto_update`; a `sha-<commit>` tag holds a version).
+  `POST /nutrition/ack` (`X-Nutrition-Token`, nutrition app), `POST /nutrition/meals[/cancel]` (same token, the app's own meal Save / Undo, `HEALTH_CORE_APP_MEALS`), and the app's other exact `/nutrition/...` routes (same token: goals, usual meals, coach conversation and memory, Hevy integration, workouts; all of `/nutrition/` is excluded from Umami); read API/MCP (`/v1/...`) LAN-only on `komodo.lan:8078`, with PostgreSQL; deployed continuously: Komodo polls the `:main` image tag and redeploys each new build of health-agent's `main` (`poll_for_updates` + `auto_update`; a `sha-<commit>` tag holds a version).
   Meals: auto-confirm mode (`HEALTH_CORE_MEAL_AUTOCONFIRM`, no Telegram bot): the agent token logs meals over MCP without a
   confirmation step; the nutrition app polls health-core and writes them to Health Connect, with a meal type
   (breakfast/lunch/dinner/snack, given by the agent or inferred from the local start time)

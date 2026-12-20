@@ -2,7 +2,8 @@
 # deploy/komodo/compose.yaml, deploy/README.md). It replaced health-connect-bridge (on
 # the Hermes LXC 114, now retired and unrouted). Public, on its own host: POST
 # /ingest/health-connect for the HC Webhook app, GET /nutrition/queue and POST
-# /nutrition/ack for the nutrition app, POST /nutrition/meals[/cancel] for the app's meal screen.
+# /nutrition/ack for the nutrition app, POST /nutrition/meals[/cancel] for the app's meal screen,
+# and the app's other /nutrition/... routes (goals, usual meals, coach, memory, Hevy, workouts).
 services:
   health-core:
     # HEALTH_CORE_IMAGE_TAG is `main` in stacks.toml: Komodo polls it and redeploys every new
@@ -82,6 +83,67 @@ services:
       - "traefik.http.routers.health-core-app-meal-cancel.tls.certresolver=cloudflare"
       - "traefik.http.routers.health-core-app-meal-cancel.priority=200"
       - "traefik.http.routers.health-core-app-meal-cancel.service=health-core"
+      # The rest of the Health Core app (X-Nutrition-Token), excluded from Umami by ignoreURLs[7]
+      # (all of /nutrition/). A path the running health-core lacks answers 404 there.
+      # GET and POST on one path: no Method() (health-core answers 405/404 for the rest).
+      # goals (the app and the agent share them; undo).
+      - "traefik.http.routers.health-core-app-goals.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/goals`)"
+      - "traefik.http.routers.health-core-app-goals.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-goals.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-goals.priority=200"
+      - "traefik.http.routers.health-core-app-goals.service=health-core"
+      - "traefik.http.routers.health-core-app-goals-undo.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/goals/undo`) && Method(`POST`)"
+      - "traefik.http.routers.health-core-app-goals-undo.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-goals-undo.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-goals-undo.priority=200"
+      - "traefik.http.routers.health-core-app-goals-undo.service=health-core"
+      # "My usual meals", the coach's conversation and memory, kept on the server.
+      - "traefik.http.routers.health-core-app-usual-meals.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/usual-meals`)"
+      - "traefik.http.routers.health-core-app-usual-meals.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-usual-meals.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-usual-meals.priority=200"
+      - "traefik.http.routers.health-core-app-usual-meals.service=health-core"
+      - "traefik.http.routers.health-core-app-coach-conversation.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/coach/conversation`)"
+      - "traefik.http.routers.health-core-app-coach-conversation.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-coach-conversation.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-coach-conversation.priority=200"
+      - "traefik.http.routers.health-core-app-coach-conversation.service=health-core"
+      - "traefik.http.routers.health-core-app-coach-messages.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/coach/messages`) && Method(`POST`)"
+      - "traefik.http.routers.health-core-app-coach-messages.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-coach-messages.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-coach-messages.priority=200"
+      - "traefik.http.routers.health-core-app-coach-messages.service=health-core"
+      - "traefik.http.routers.health-core-app-memory.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/memory`)"
+      - "traefik.http.routers.health-core-app-memory.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-memory.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-memory.priority=200"
+      - "traefik.http.routers.health-core-app-memory.service=health-core"
+      - "traefik.http.routers.health-core-app-memory-delete.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/memory/delete`) && Method(`POST`)"
+      - "traefik.http.routers.health-core-app-memory-delete.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-memory-delete.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-memory-delete.priority=200"
+      - "traefik.http.routers.health-core-app-memory-delete.service=health-core"
+      # Integrations (Hevy): connect with an API key, sync now, the synced workouts.
+      - "traefik.http.routers.health-core-app-integrations.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/integrations`) && Method(`GET`)"
+      - "traefik.http.routers.health-core-app-integrations.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-integrations.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-integrations.priority=200"
+      - "traefik.http.routers.health-core-app-integrations.service=health-core"
+      - "traefik.http.routers.health-core-app-integration-hevy.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/integrations/hevy`) && Method(`POST`)"
+      - "traefik.http.routers.health-core-app-integration-hevy.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-integration-hevy.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-integration-hevy.priority=200"
+      - "traefik.http.routers.health-core-app-integration-hevy.service=health-core"
+      - "traefik.http.routers.health-core-app-integration-hevy-sync.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/integrations/hevy/sync`) && Method(`POST`)"
+      - "traefik.http.routers.health-core-app-integration-hevy-sync.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-integration-hevy-sync.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-integration-hevy-sync.priority=200"
+      - "traefik.http.routers.health-core-app-integration-hevy-sync.service=health-core"
+      - "traefik.http.routers.health-core-app-workouts.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/workouts`) && Method(`GET`)"
+      - "traefik.http.routers.health-core-app-workouts.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-workouts.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-workouts.priority=200"
+      - "traefik.http.routers.health-core-app-workouts.service=health-core"
       - "traefik.http.services.health-core.loadbalancer.server.port=8080"
       - "traefik.docker.network=traefik_default"
 

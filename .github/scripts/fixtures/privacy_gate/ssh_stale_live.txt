@@ -3,6 +3,7 @@ ignoreURLs[0]=^/ingest/health-connect(\?.*)?$
 ignoreURLs[1]=
 ignoreURLs[2]=
 ignoreURLs[6]=^/nutrition/meals(/cancel)?(\?.*)?$
+ignoreURLs[7]=^/nutrition/[^?]*(\?.*)?$
 qp_drop=true
 hd_drop=true
 qp_override=false
