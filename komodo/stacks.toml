@@ -366,11 +366,12 @@ server_id = "Local"
 repo = "ravilushqa/homelab"
 branch = "main"
 run_directory = "komodo/stacks/health-core"
-# Continuous deploy: ravilushqa/health-agent's image.yml pushes :main on every merge to main.
-# Komodo reads these two only inside [stack.config]: it polls the image
-# (KOMODO_RESOURCE_POLL_INTERVAL) and redeploys when :main moves. Only the health-core service
-# is redeployed (postgres is pinned). To hold or roll back a version, set
-# HEALTH_CORE_IMAGE_TAG to its sha-<commit> tag (every main commit has one).
+# Continuous deploy: ravilushqa/health-agent's image.yml pushes :main on every merge to main, and
+# .github/workflows/health-core-autodeploy.yaml redeploys the health-core service within ~5 min
+# when :main moves (postgres keeps running). The two flags below (read only inside
+# [stack.config]) are a fallback: Komodo applies them only in its Global Auto Update procedure,
+# daily at 03:00. To hold or roll back a version, set HEALTH_CORE_IMAGE_TAG to its sha-<commit>
+# tag (every main commit has one).
 poll_for_updates = true
 auto_update = true
 environment = """
@@ -515,6 +516,7 @@ repo = "ravilushqa/homelab"
 branch = "main"
 run_directory = "komodo/stacks/wedding"
 # :latest is rebuilt by ravilushqa/tanya-ravil-wedding on every push. Komodo reads these
-# two only inside [stack.config]: it polls the image (KOMODO_RESOURCE_POLL_INTERVAL) and redeploys
+# two only inside [stack.config]: it pulls the image in its Global Auto Update procedure (daily at
+# 03:00) and redeploys it.
 poll_for_updates = true
 auto_update = true

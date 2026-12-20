@@ -1,0 +1,45 @@
+name: health-core Auto Deploy
+
+# Deploys each new build of health-core's rolling tag (`:main`, pushed by ravilushqa/health-agent
+# image.yml on every merge) within minutes. Komodo's own auto update (poll_for_updates +
+# auto_update in stacks.toml) only runs in its Global Auto Update procedure, daily at 03:00, so it
+# is just a fallback. Every run: PullStack (Komodo pulls on the host, with its GHCR login), then
+# compare the pulled image with the one the running container uses (local docker inspect, no
+# registry access needed) and, if they differ, run the privacy gate and redeploy the health-core
+# service only (postgres keeps running). A pinned sha-<commit> tag never differs, so it holds.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/health-core-autodeploy.yaml'
+      - '.github/scripts/health_core_autodeploy.sh'
+
+# One at a time; a newer pending run replaces an older pending one, which is fine for a poll
+concurrency:
+  group: health-core-autodeploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # The runner shares the Docker host with Komodo's periphery, so docker inspect sees the
+    # images Komodo pulled and the privacy gate's --live-host local works
+    runs-on: [self-hosted, homelab]
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: homelab-autodeploy
+    steps:
+      # Own subfolder, like the other workflows on this runner
+      - uses: actions/checkout@v7
+        with:
+          path: homelab-autodeploy
+
+      - name: Pull and deploy a new health-core image
+        env:
+          KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
+          KOMODO_API_SECRET: ${{ secrets.KOMODO_API_SECRET }}
+          KOMODO_URL: "http://komodo.lan:9120"
+        run: bash .github/scripts/health_core_autodeploy.sh

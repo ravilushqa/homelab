@@ -103,6 +103,7 @@ flowchart LR
 
 - **Kubernetes:** merge to `main`; ArgoCD auto-syncs `k8s/infra/*` and `k8s/apps/internal/*` (https://argocd.ravil.space).
 - **Docker stacks:** merge to `main`; the `Komodo Deploy` workflow runs the resource sync and deploys changed stacks one at a time.
+- **health-core:** each new build of health-agent `main` (`:main` tag) is deployed within ~5 min by the `health-core Auto Deploy` workflow.
 - **Terraform:** the `Terraform` workflow plans on PRs and applies on `main` (self-hosted runner).
 - **From scratch:** `make bootstrap` (see the [bootstrap runbook](docs/runbooks/bootstrap.md)).
 
