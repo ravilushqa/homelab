@@ -361,15 +361,20 @@ HONCHO_DB_PASSWORD = [[HONCHO_DB_PASSWORD]]
 name = "health-core"
 description = "Health agent core: Health Connect ingest, meal write-back queue, LAN read API/MCP"
 tags = ["health", "apps"]
-# The image tag is pinned on purpose (HEALTH_CORE_IMAGE_TAG): bump it in this file
-auto_update = false
 [stack.config]
 server_id = "Local"
 repo = "ravilushqa/homelab"
 branch = "main"
 run_directory = "komodo/stacks/health-core"
+# Continuous deploy: ravilushqa/health-agent's image.yml pushes :main on every merge to main.
+# Komodo reads these two only inside [stack.config]: it polls the image
+# (KOMODO_RESOURCE_POLL_INTERVAL) and redeploys when :main moves. Only the health-core service
+# is redeployed (postgres is pinned). To hold or roll back a version, set
+# HEALTH_CORE_IMAGE_TAG to its sha-<commit> tag (every main commit has one).
+poll_for_updates = true
+auto_update = true
 environment = """
-HEALTH_CORE_IMAGE_TAG = sha-bcaaf94cfe0989f274bc2983a1a4344f292915c8
+HEALTH_CORE_IMAGE_TAG = main
 HEALTH_CORE_DB_PASSWORD = [[HEALTH_CORE_DB_PASSWORD]]
 HEALTH_CORE_INGEST_TOKEN = [[HEALTH_CORE_INGEST_TOKEN]]
 HEALTH_CORE_READ_TOKEN = [[HEALTH_CORE_READ_TOKEN]]
