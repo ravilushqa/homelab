@@ -86,7 +86,7 @@ NEGATIVE_LOOKALIKES = [
 ORDINARY = [
     "/", "/?utm_source=x", "/chat", "/sessions/abc", "/settings", "/favicon.ico",
     "/assets/app.js", "/api/sessions", "/api/status", "/api/config?x=1", "/api/models",
-    "/api", "/ingest/other", "/nutrition/queuex",
+    "/api", "/ingest/other", "/nutritionx", "/nutrition",  # /nutrition/... is health-core's (ignoreURLs[7])
 ]
 
 # Constructs Python accepts but Go regexp (RE2) rejects.

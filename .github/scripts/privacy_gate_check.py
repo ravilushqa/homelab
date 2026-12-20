@@ -118,6 +118,15 @@ _REQUIRED_IGNORE_URLS = [
         ["/nutrition/meals", "/nutrition/meals/cancel", "/nutrition/meals?x=1", "/nutrition/meals/cancel?x=1"],
         ["/nutrition/mealsx", "/nutrition/meals/other", "/nutrition/meals/cancelx", "/other"],
     ),
+    (
+        # Every other route of the Health Core app under /nutrition/ (goals, usual meals,
+        # coach history and memory, integrations such as Hevy, workouts).
+        "ignoreURLs[7]",
+        r"^/nutrition/[^?]*(\?.*)?$",
+        ["/nutrition/goals", "/nutrition/goals/undo", "/nutrition/integrations/hevy/sync",
+         "/nutrition/workouts?x=1", "/nutrition/coach/conversation"],
+        ["/nutrition", "/nutritionx/goals", "/other/nutrition/goals", "/api/nutrition/goals"],
+    ),
 ]
 
 _UMAMI_LABEL_PREFIX = (
@@ -520,6 +529,7 @@ printf 'ignoreURLs[0]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.uma
 printf 'ignoreURLs[1]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[1]')"
 printf 'ignoreURLs[2]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[2]')"
 printf 'ignoreURLs[6]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[6]')"
+printf 'ignoreURLs[7]=%s\n' "$(_label 'traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[7]')"
 printf 'qp_drop=%s\n' "$(_cmd_has_exact_flag '--accesslog.fields.queryparameters.defaultmode=drop')"
 printf 'hd_drop=%s\n' "$(_cmd_has_exact_flag '--accesslog.fields.headers.defaultmode=drop')"
 printf 'qp_override=%s\n' "$(_cmd_has_qp_field_override)"
