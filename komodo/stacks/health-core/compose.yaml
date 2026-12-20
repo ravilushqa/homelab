@@ -5,9 +5,11 @@
 # /nutrition/ack for the nutrition app, POST /nutrition/meals[/cancel] for the app's meal screen.
 services:
   health-core:
-    # Pinned on purpose (auto_update = false in stacks.toml): bump the sha by hand.
+    # HEALTH_CORE_IMAGE_TAG is `main` in stacks.toml: Komodo polls it and redeploys every new
+    # build of health-agent's main (poll_for_updates + auto_update). Set a sha-<commit> tag
+    # there to hold or roll back a version.
     # The GHCR package is private: the Komodo host needs `docker login ghcr.io`.
-    image: ghcr.io/ravilushqa/health-core:${HEALTH_CORE_IMAGE_TAG:?pin an image tag (sha-...)}
+    image: ghcr.io/ravilushqa/health-core:${HEALTH_CORE_IMAGE_TAG:?set an image tag (main or sha-...)}
     container_name: health-core
     restart: unless-stopped
     # Healthcheck comes from the image (`/health-core healthcheck`, distroless: no shell/curl)
