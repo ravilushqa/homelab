@@ -113,8 +113,8 @@ def _ignore_labels():
 
 class TestHermesIgnoreLabels(unittest.TestCase):
     def test_exact_label_set(self):
-        # 0..2 and 6: health-core (privacy_gate_check.py); 3..5: Hermes.
-        self.assertEqual(sorted(_ignore_labels()), [0, 1, 2, 3, 4, 5, 6])
+        # 0..2, 6 and 7: health-core (privacy_gate_check.py); 3..5: Hermes.
+        self.assertEqual(sorted(_ignore_labels()), [0, 1, 2, 3, 4, 5, 6, 7])
 
     def test_new_patterns_exact(self):
         labels = _ignore_labels()

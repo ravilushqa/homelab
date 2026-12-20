@@ -120,6 +120,10 @@ services:
       # The Health Core app's meal Save / Undo (health-core POST /nutrition/meals[/cancel]).
       # Must be live BEFORE health-core routes them (privacy gate checks [6] too).
       - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[6]=^/nutrition/meals(/cancel)?(\\?.*)?$$"
+      # Every other route of the Health Core app (health-core /nutrition/...: goals, usual meals,
+      # coach history and memory, integrations such as Hevy, workouts). One pattern for the whole
+      # prefix, so a new app route needs only its router. Must be live BEFORE those routes are.
+      - "traefik.http.middlewares.umami.plugin.umami-feeder.ignoreURLs[7]=^/nutrition/[^?]*(\\?.*)?$$"
       # CrowdSec bouncer: 403 for IPs banned locally or on the community blocklist.
       # Stream mode pulls the ban list every 60s, so requests never wait on CrowdSec.
       - "traefik.http.middlewares.crowdsec.plugin.crowdsec-bouncer.enabled=true"
