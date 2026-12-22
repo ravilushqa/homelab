@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -42,6 +43,15 @@ class PaperlessWebserverAllowedHostsTests(unittest.TestCase):
         for host in ("paperless.ravil.space", "localhost", "webserver"):
             with self.subTest(host=host):
                 self.assertIn(host, hosts)
+
+
+class PaperlessNativeAITests(unittest.TestCase):
+    def test_native_ai_uses_local_embeddings(self):
+        compose = yaml.safe_load((Path(__file__).resolve().parents[1] / "compose.yaml").read_text())
+        env = compose["services"]["webserver"]["environment"]
+        self.assertEqual(env.get("PAPERLESS_AI_ENABLED"), "true")
+        self.assertEqual(env.get("PAPERLESS_AI_LLM_EMBEDDING_BACKEND"), "huggingface")
+        self.assertEqual(json.loads(env["PAPERLESS_AI_LLM_EXTRA_PARAMS"]), {"reasoning_effort": "none"})
 
 
 if __name__ == "__main__":

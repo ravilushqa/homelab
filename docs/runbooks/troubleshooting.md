@@ -16,7 +16,7 @@ Traefik access logs are the source of truth, not the `curl` status code.
 - **K8s hostname:** it must be in the `k8s` TCP router in `komodo/stacks/traefik/dynamic/external.yml`; then check
   `kubectl get gateway,httproute -A` and `kubectl get certificates -A`.
 - **Docker stack:** check the stack labels and `docker ps` on the Komodo host; Komodo UI shows deploy logs.
-- **LAN backend (HA, Proxmox, PBS):** check the `http` section of `dynamic/external.yml` and that the backend IP answers.
+- **LAN backend (HA, Hermes, Proxmox, PBS):** check the `http` section of `dynamic/external.yml` and that the backend IP answers.
 - **401/redirect loops:** PocketID (`pocketid` stack) and the Traefik `oidc-auth` middleware.
 
 ## DNS

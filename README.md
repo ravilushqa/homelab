@@ -11,7 +11,7 @@ flowchart LR
   Users((Internet)) -->|443| UniFi[UniFi Express]
   UniFi --> Traefik[Komodo Traefik]
   Traefik --> Stacks[Docker stacks]
-  Traefik --> Lan[HA, Proxmox, PBS]
+  Traefik --> Lan[HA, Proxmox, PBS, Hermes]
   Traefik -->|SNI passthrough| K8s[Talos K8s<br/>Cilium Gateway]
 ```
 
@@ -44,7 +44,7 @@ flowchart LR
 - [iSponsorBlockTV](https://github.com/dmunozv04/iSponsorBlockTV) — SponsorBlock for YouTube on TVs.
 - [cloudflare-ddns](https://github.com/timothymiller/cloudflare-ddns) — keeps `*.ravil.space` on the dynamic public IP.
 - [Immich](https://immich.app/) — photos.
-- [Paperless-ngx](https://docs.paperless-ngx.com/) and [Paperless-GPT](https://github.com/icereed/paperless-gpt) — documents with OCR and LLM tagging; an [MCP server](https://github.com/gardenbaum/mcp-server-paperless) gives Claude access to them.
+- [Paperless-ngx](https://docs.paperless-ngx.com/) and [Paperless-GPT](https://github.com/icereed/paperless-gpt) — documents with OCR, LLM tagging and document chat; an [MCP server](https://github.com/gardenbaum/mcp-server-paperless) gives Claude access to them.
 - [Audiobookshelf](https://www.audiobookshelf.org/) — audiobooks.
 - [AudioBookRequest](https://github.com/markbeep/AudioBookRequest), [Prowlarr](https://prowlarr.com/) with [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr), [qBittorrent](https://www.qbittorrent.org/) over [Xray](https://github.com/XTLS/Xray-core) VLESS — audiobook requests and downloads.
 - [Questarr](https://github.com/Doezer/Questarr) — game search and downloads (same Prowlarr and qBittorrent), picked up by the PC from the SMB share.
@@ -68,6 +68,7 @@ flowchart LR
 ### Proxmox guests (routed by the Komodo Traefik file provider)
 - [Home Assistant OS](https://www.home-assistant.io/) — VM 105.
 - Proxmox VE and Proxmox Backup Server web UIs.
+- Hermes Agent dashboard — LXC 114, LAN only, PocketID login.
 
 ---
 

@@ -22,7 +22,7 @@ Secrets are stored in Komodo Variables/Secrets — never in this repo.
 - `PAPERLESS_OIDC_CLIENT_ID`
 - `PAPERLESS_OIDC_CLIENT_SECRET`
 - `PAPERLESS_API_TOKEN`
-- `PAPERLESS_GPT_OPENAI_KEY`
+- `PAPERLESS_GPT_OPENAI_KEY` (also used by the built-in Paperless AI)
 - `PAPERLESS_MCP_OIDC_CLIENT_ID`, `PAPERLESS_MCP_OIDC_CLIENT_SECRET` (Pocket ID client, see `paperless-ngx/README.md`)
 - `PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY` (new, random, ≥ 32 chars: `openssl rand -hex 32`; changing it signs Claude out)
 

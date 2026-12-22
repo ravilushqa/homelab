@@ -6,6 +6,17 @@ These controls reduce retries; they do not enforce a hard $5 spending cap. Faile
 
 Documents longer than `OCR_LIMIT_PAGES` must be explicitly held for metadata-only processing, with existing OCR preserved. Compose cannot enforce this per-document policy by itself; operators must enforce it during recovery.
 
+# Built-in Paperless AI
+
+Paperless-ngx's own AI runs next to paperless-gpt:
+
+- **Paperless-ngx:** on-demand suggestions, document chat and similar documents. The LLM is `openai/gpt-6-luna` through OpenRouter, with the same key as paperless-gpt. Embeddings are computed locally.
+- **paperless-gpt:** vision OCR (Paperless only offers Azure AI for remote OCR) and tag-triggered metadata.
+
+The LLM index is built by the nightly task (02:10). To build it right away, run `document_llmindex rebuild` in the `webserver` container.
+
+To tag new documents automatically with the built-in AI, create a workflow with the "Apply AI Suggestions" action in the Paperless UI. Do not let it and `paperless-gpt-auto` process the same documents, or each one is paid for twice.
+
 # MCP server for Claude
 
 `paperless-mcp` ([mcp-server-paperless](https://github.com/gardenbaum/mcp-server-paperless)) lets Claude search, read, upload and file documents through a claude.ai custom connector at `https://paperless-mcp.ravil.space/mcp`.
