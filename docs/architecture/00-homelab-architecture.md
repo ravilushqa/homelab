@@ -293,7 +293,8 @@ Application stacks:
 - `paperless-ngx` — document management at `paperless.ravil.space`; built-in AI suggestions and chat (LLM via OpenRouter, local embeddings)
 - `paperless-gpt` — AI assistant for Paperless at `paperless-gpt.ravil.space`
 - `paperless-mcp` — MCP server for Paperless (service of the `paperless-ngx` stack) at `paperless-mcp.ravil.space/mcp`, used by Claude
-  as a claude.ai custom connector. Reads and changes documents with `PAPERLESS_API_TOKEN`; no `oidc-auth` middleware: it runs its own
+  as a claude.ai custom connector. Reads and changes documents as the non-admin Paperless user `claude-mcp`, which the
+  `paperless-mcp-access` service creates and shares all documents with; no `oidc-auth` middleware: it runs its own
   OAuth flow with sign-in at PocketID. `/mcp`, token, registration and discovery routes accept only Anthropic's connector IP ranges;
   the consent and callback pages are public
 - `rsshub` — RSS generator at `rsshub.ravil.space`

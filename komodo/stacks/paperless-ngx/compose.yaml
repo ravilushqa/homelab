@@ -132,8 +132,8 @@ services:
     depends_on:
       - webserver
 
-  # MCP server for Claude (claude.ai custom connector). It acts with PAPERLESS_API_TOKEN, so
-  # whoever signs in can read and change documents: keep the Pocket ID client restricted.
+  # MCP server for Claude (claude.ai custom connector). It acts as the Paperless user claude-mcp,
+  # which sees every document: keep the Pocket ID client restricted.
   paperless-mcp:
     image: ghcr.io/gardenbaum/mcp-server-paperless:0.6.2@sha256:5b1004ba8d52e41b3a8c0f088092a22ccdd696e2e46d5feb6abc72e3c48a4fc2
     restart: unless-stopped
@@ -148,6 +148,15 @@ services:
         condition: service_started
       paperless-mcp-init:
         condition: service_completed_successfully
+      paperless-mcp-access:
+        condition: service_started
+    # The server takes its token only from the environment; paperless-mcp-access writes the file
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until [ -s /run/paperless-mcp/token ]; do sleep 2; done
+        PAPERLESS_TOKEN="$$(cat /run/paperless-mcp/token)" exec mcp-server-paperless-http
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik_default"
@@ -172,11 +181,10 @@ services:
     environment:
       PAPERLESS_URL: http://webserver:8000
       PAPERLESS_PUBLIC_URL: https://paperless.ravil.space
-      PAPERLESS_TOKEN: ${PAPERLESS_API_TOKEN}
-      # Search, read, upload and file documents. Deleted documents go to the Paperless trash;
-      # the two tools that delete for good are off.
+      # Search, read, upload and file documents, but not delete: claude-mcp has no delete
+      # permission in Paperless either.
       PAPERLESS_MCP_TOOLSETS: core
-      PAPERLESS_MCP_DISABLED_TOOLS: delete_note,delete_taxonomy_item
+      PAPERLESS_MCP_DISABLED_TOOLS: delete_document,delete_note,delete_taxonomy_item
       PAPERLESS_MCP_HTTP_ALLOWED_HOSTS: paperless-mcp.ravil.space
       PAPERLESS_MCP_OIDC_CONFIG_URL: https://pocketid.ravil.space/.well-known/openid-configuration
       PAPERLESS_MCP_OIDC_BASE_URL: https://paperless-mcp.ravil.space
@@ -188,6 +196,30 @@ services:
       PAPERLESS_MCP_OIDC_STORAGE_DIR: /var/lib/paperless-mcp
     volumes:
       - mcp-oauth:/var/lib/paperless-mcp
+      - mcp-token:/run/paperless-mcp:ro
+
+  # Creates the non-admin user claude-mcp and its token, and shares new documents, tags and so on
+  # with it. Uses Paperless's own code: keep the image version equal to webserver's.
+  paperless-mcp-access:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      - webserver
+    entrypoint: ["python3", "/opt/paperless_mcp_access.py"]
+    healthcheck:
+      disable: true
+    environment:
+      PYTHONPATH: /usr/src/paperless/src
+      PAPERLESS_LOGGING_DIR: /tmp
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBPASS: ${PAPERLESS_DB_PASSWORD}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
+    volumes:
+      - ./scripts/paperless_mcp_access.py:/opt/paperless_mcp_access.py:ro
+      - mcp-token:/run/paperless-mcp
 
   # One-shot: the MCP server runs as uid 10001 and cannot write to a new root-owned volume
   paperless-mcp-init:
@@ -222,3 +254,4 @@ volumes:
   pgdata:
   redisdata:
   mcp-oauth:
+  mcp-token:
