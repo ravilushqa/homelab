@@ -89,7 +89,7 @@ flowchart LR
 │       └── storage       # proxmox-csi
 ├── komodo
 │   ├── stacks            # docker compose stacks
-│   ├── stacks.toml       # Komodo stack declarations (resource sync)
+│   ├── stacks.toml       # Komodo stack and Action declarations (resource sync)
 │   └── sync.toml         # the resource sync itself
 └── terraform
     ├── lxc.tf            # LXC containers from var.lxc

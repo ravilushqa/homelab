@@ -345,6 +345,8 @@ and is referenced by the Traefik `oidc-auth` middleware, Komodo, Proxmox/PBS SSO
 - **Kubernetes certificates:** cert-manager resources in `k8s/infra/security/cert-manager/` and Gateway cert resources in `k8s/infra/network/gateway/`.
 - **Kubernetes secrets:** Sealed Secrets committed to Git as encrypted manifests.
 - **Docker/Komodo secrets:** Komodo variables/secrets, referenced from Compose with `[[SECRET_NAME]]` placeholders or `.env` files next to stack compose files.
+  The `create-secret` Komodo Action creates new secrets (never changes existing ones) for the non-admin `claude` API user:
+  see `docs/runbooks/claude-komodo-access.md`.
 - **Terraform secrets:** passed through environment variables and Terraform Cloud/remote state mechanisms; do not commit plaintext secrets.
 
 ## Observability

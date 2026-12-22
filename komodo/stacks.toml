@@ -525,3 +525,38 @@ run_directory = "komodo/stacks/wedding"
 # 03:00) and redeploys it.
 poll_for_updates = true
 auto_update = true
+
+# ─── Actions ─────────────────────────────────────────────────────
+
+# Creates one new secret Variable. Only admins can write Variables, and an Action runs as admin,
+# so a non-admin user with Execute on this Action can add secrets without admin rights.
+# It must stay create-only and must never print a value: see docs/runbooks/claude-komodo-access.md
+# Args: name (required), description, value (omit it to generate 32 random bytes as hex)
+[[action]]
+name = "create-secret"
+description = "Create a new secret Variable (never changes an existing one)"
+tags = ["infra"]
+[action.config]
+webhook_enabled = false
+file_contents = '''
+const { name, value, description = "" } = ARGS;
+if (typeof name !== "string" || !/^[A-Z][A-Z0-9_]{2,99}$/.test(name)) {
+  throw new Error("name must be UPPER_SNAKE_CASE, 3 to 100 characters");
+}
+if (value !== undefined && (typeof value !== "string" || value.length < 8)) {
+  throw new Error("value must be a string of at least 8 characters");
+}
+if (typeof description !== "string") {
+  throw new Error("description must be a string");
+}
+const random = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+// CreateVariable fails if the name exists (unique index), so nothing is ever overwritten
+await komodo.write("CreateVariable", {
+  name,
+  value: value ?? random(),
+  description,
+  is_secret: true,
+});
+console.log(`Created secret ${name} (${value === undefined ? "generated" : "value supplied"})`);
+'''
