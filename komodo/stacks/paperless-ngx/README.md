@@ -16,3 +16,18 @@ Paperless-ngx's own AI runs next to paperless-gpt:
 The LLM index is built by the nightly task (02:10). To build it right away, run `document_llmindex rebuild` in the `webserver` container.
 
 To tag new documents automatically with the built-in AI, create a workflow with the "Apply AI Suggestions" action in the Paperless UI. Do not let it and `paperless-gpt-auto` process the same documents, or each one is paid for twice.
+
+# MCP server for Claude
+
+`paperless-mcp` ([mcp-server-paperless](https://github.com/gardenbaum/mcp-server-paperless)) lets Claude search, read, upload and file documents through a claude.ai custom connector at `https://paperless-mcp.ravil.space/mcp`.
+
+- **Rights:** it acts with `PAPERLESS_API_TOKEN`, whoever signs in. Only the `core` toolset is on. Deleted documents go to the Paperless trash; `delete_note` and `delete_taxonomy_item`, which delete for good, are disabled. `PAPERLESS_MCP_READ_ONLY: "true"` makes it read-only.
+- **Access:** sign-in goes through Pocket ID. `/mcp`, `/token`, `/register` and `/.well-known/oauth-*` accept only [Anthropic's connector ranges](https://platform.claude.com/docs/en/api/ip-addresses); update the `ipallowlist` label if they change. The ranges are shared by all Anthropic customers, so they are not a replacement for the sign-in.
+- **State:** OAuth sessions are stored encrypted in the `mcp-oauth` volume. Deleting it, or changing `PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY`, signs Claude out.
+
+Setup:
+
+1. In Pocket ID create a confidential OIDC client with the callback URL `https://paperless-mcp.ravil.space/auth/callback`, and allow only a group that contains just you.
+   Then add an API (Administration, APIs) with the resource URI `https://paperless-mcp.ravil.space/mcp` and give the client access to it **on behalf of people**, without permissions. Claude names this resource when it signs in, the MCP server passes it on, and Pocket ID rejects resources it does not know (`The 'resource' or 'scope' parameter is invalid`).
+2. In Komodo set `PAPERLESS_MCP_OIDC_CLIENT_ID`, `PAPERLESS_MCP_OIDC_CLIENT_SECRET` and `PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY` (`openssl rand -hex 32`) **before** deploying: without them the whole stack refuses to deploy (running containers stay up).
+3. In claude.ai, Settings, Connectors, add a custom connector with the URL above and leave the OAuth client fields empty.

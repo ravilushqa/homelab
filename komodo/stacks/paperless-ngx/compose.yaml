@@ -132,6 +132,72 @@ services:
     depends_on:
       - webserver
 
+  # MCP server for Claude (claude.ai custom connector). It acts with PAPERLESS_API_TOKEN, so
+  # whoever signs in can read and change documents: keep the Pocket ID client restricted.
+  paperless-mcp:
+    image: ghcr.io/gardenbaum/mcp-server-paperless:0.6.2@sha256:5b1004ba8d52e41b3a8c0f088092a22ccdd696e2e46d5feb6abc72e3c48a4fc2
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      - default
+      - traefik
+    depends_on:
+      webserver:
+        condition: service_started
+      paperless-mcp-init:
+        condition: service_completed_successfully
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_default"
+      - "traefik.http.services.paperless-mcp.loadbalancer.server.port=8000"
+      # Called by Anthropic's servers only: the MCP endpoint, OAuth discovery, client
+      # registration and token exchange. No oidc-auth: the server checks its own OAuth tokens.
+      - "traefik.http.routers.paperless-mcp.rule=Host(`paperless-mcp.ravil.space`) && (Path(`/mcp`) || Path(`/token`) || Path(`/register`) || PathPrefix(`/.well-known/oauth-`))"
+      - "traefik.http.routers.paperless-mcp.entrypoints=websecure"
+      - "traefik.http.routers.paperless-mcp.tls.certresolver=cloudflare"
+      - "traefik.http.routers.paperless-mcp.service=paperless-mcp"
+      - "traefik.http.routers.paperless-mcp.middlewares=paperless-mcp-anthropic@docker,paperless-mcp-ratelimit@docker"
+      # Opened in the user's browser while connecting: consent page, then Pocket ID and back
+      - "traefik.http.routers.paperless-mcp-login.rule=Host(`paperless-mcp.ravil.space`) && (Path(`/authorize`) || Path(`/consent`) || Path(`/auth/callback`))"
+      - "traefik.http.routers.paperless-mcp-login.entrypoints=websecure"
+      - "traefik.http.routers.paperless-mcp-login.tls.certresolver=cloudflare"
+      - "traefik.http.routers.paperless-mcp-login.service=paperless-mcp"
+      - "traefik.http.routers.paperless-mcp-login.middlewares=paperless-mcp-ratelimit@docker"
+      # Outbound ranges of Claude connectors: https://platform.claude.com/docs/en/api/ip-addresses
+      - "traefik.http.middlewares.paperless-mcp-anthropic.ipallowlist.sourcerange=160.79.104.0/21,153.61.216.0/21"
+      - "traefik.http.middlewares.paperless-mcp-ratelimit.ratelimit.average=10"
+      - "traefik.http.middlewares.paperless-mcp-ratelimit.ratelimit.burst=50"
+    environment:
+      PAPERLESS_URL: http://webserver:8000
+      PAPERLESS_PUBLIC_URL: https://paperless.ravil.space
+      PAPERLESS_TOKEN: ${PAPERLESS_API_TOKEN}
+      # Search, read, upload and file documents. Deleted documents go to the Paperless trash;
+      # the two tools that delete for good are off.
+      PAPERLESS_MCP_TOOLSETS: core
+      PAPERLESS_MCP_DISABLED_TOOLS: delete_note,delete_taxonomy_item
+      PAPERLESS_MCP_HTTP_ALLOWED_HOSTS: paperless-mcp.ravil.space
+      PAPERLESS_MCP_OIDC_CONFIG_URL: https://pocketid.ravil.space/.well-known/openid-configuration
+      PAPERLESS_MCP_OIDC_BASE_URL: https://paperless-mcp.ravil.space
+      PAPERLESS_MCP_OIDC_CLIENT_ID: ${PAPERLESS_MCP_OIDC_CLIENT_ID:?PAPERLESS_MCP_OIDC_CLIENT_ID is required}
+      PAPERLESS_MCP_OIDC_CLIENT_SECRET: ${PAPERLESS_MCP_OIDC_CLIENT_SECRET:?PAPERLESS_MCP_OIDC_CLIENT_SECRET is required}
+      PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY: ${PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY:?PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY is required}
+      PAPERLESS_MCP_OIDC_ALLOWED_REDIRECT_URIS: https://claude.ai/api/mcp/auth_callback,https://claude.com/api/mcp/auth_callback
+      # Encrypted OAuth state, so Claude stays connected across restarts
+      PAPERLESS_MCP_OIDC_STORAGE_DIR: /var/lib/paperless-mcp
+    volumes:
+      - mcp-oauth:/var/lib/paperless-mcp
+
+  # One-shot: the MCP server runs as uid 10001 and cannot write to a new root-owned volume
+  paperless-mcp-init:
+    image: docker.io/library/busybox:1.38.0
+    restart: "no"
+    network_mode: none
+    command: ["chown", "10001:10001", "/state"]
+    volumes:
+      - mcp-oauth:/state
+
   paperless-gpt-password-watchdog:
     build:
       context: .
@@ -155,3 +221,4 @@ volumes:
   data:
   pgdata:
   redisdata:
+  mcp-oauth:

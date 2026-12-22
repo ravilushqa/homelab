@@ -84,6 +84,12 @@
       "groupName": null
     },
     {
+      "description": "Young project with write access to personal documents and a public route - read release notes, always manual",
+      "matchPackageNames": ["ghcr.io/gardenbaum/mcp-server-paperless"],
+      "automerge": false,
+      "groupName": null
+    },
+    {
       "description": "DB major upgrades need a manual dump/restore - approve from the Dependency Dashboard, one PR per DB",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["postgres", "docker.io/library/postgres", "mongo"],
