@@ -11,15 +11,10 @@ http:
 
     # Hermes signs users in through PocketID itself: the Android client can't pass
     # an interactive interceptor such as oidc-auth in front of it.
-    # LAN only for now: any other client gets Traefik's 404. 192.168.1.1 is left out so
-    # traffic the router hairpins or masquerades never counts as LAN.
     # Password login is not routed at all; it stays on the direct LAN port only.
-    # Opening this to the internet is a separate step: docs/runbooks/hermes-mobile-https.md
+    # Runbook: docs/runbooks/hermes-mobile-https.md
     hermes:
-      rule: >-
-        Host(`hermes.ravil.space`)
-        && ClientIP(`192.168.1.0/24`) && !ClientIP(`192.168.1.1`)
-        && !PathRegexp(`(?i)password-login`)
+      rule: Host(`hermes.ravil.space`) && !PathRegexp(`(?i)password-login`)
       entryPoints: [websecure]
       tls: { certResolver: cloudflare }
       service: hermes

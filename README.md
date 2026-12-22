@@ -68,7 +68,7 @@ flowchart LR
 ### Proxmox guests (routed by the Komodo Traefik file provider)
 - [Home Assistant OS](https://www.home-assistant.io/) — VM 105.
 - Proxmox VE and Proxmox Backup Server web UIs.
-- Hermes Agent dashboard — LXC 114, LAN only, PocketID login.
+- Hermes Agent dashboard — LXC 114, PocketID login.
 
 ---
 
