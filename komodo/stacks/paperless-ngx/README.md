@@ -21,7 +21,8 @@ To tag new documents automatically with the built-in AI, create a workflow with 
 
 `paperless-mcp` ([mcp-server-paperless](https://github.com/gardenbaum/mcp-server-paperless)) lets Claude search, read, upload and file documents through a claude.ai custom connector at `https://paperless-mcp.ravil.space/mcp`.
 
-- **Rights:** it acts with `PAPERLESS_API_TOKEN`, whoever signs in. Only the `core` toolset is on. Deleted documents go to the Paperless trash; `delete_note` and `delete_taxonomy_item`, which delete for good, are disabled. `PAPERLESS_MCP_READ_ONLY: "true"` makes it read-only.
+- **Rights:** it acts as the Paperless user `claude-mcp`, whoever signs in. That user is not an admin: it can view, add and change documents, tags, correspondents, document types and storage paths, and add notes. It cannot delete anything or reach users, settings, mail or workflows. Only the `core` toolset is on. `PAPERLESS_MCP_READ_ONLY: "true"` makes it read-only.
+- **User and sharing:** `paperless-mcp-access` (`scripts/paperless_mcp_access.py`) creates `claude-mcp`, resets its permissions on every start and writes its token to the `mcp-token` volume, so there is no secret to set. Paperless shows an object only to its owner unless it is shared, so every 30 seconds it also shares everything `claude-mcp` cannot change yet. It only adds grants and leaves owners as they are. Do not edit `claude-mcp` in the Paperless UI; change the script, then recreate the container.
 - **Access:** sign-in goes through Pocket ID. `/mcp`, `/token`, `/register` and `/.well-known/oauth-*` accept only [Anthropic's connector ranges](https://platform.claude.com/docs/en/api/ip-addresses); update the `ipallowlist` label if they change. The ranges are shared by all Anthropic customers, so they are not a replacement for the sign-in.
 - **State:** OAuth sessions are stored encrypted in the `mcp-oauth` volume. Deleting it, or changing `PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY`, signs Claude out.
 
