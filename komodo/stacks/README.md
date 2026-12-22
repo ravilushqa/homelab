@@ -22,7 +22,7 @@ Secrets are stored in Komodo Variables/Secrets — never in this repo.
 - `PAPERLESS_OIDC_CLIENT_ID`
 - `PAPERLESS_OIDC_CLIENT_SECRET`
 - `PAPERLESS_API_TOKEN`
-- `PAPERLESS_GPT_OPENAI_KEY`
+- `PAPERLESS_GPT_OPENAI_KEY` (also used by the built-in Paperless AI)
 
 The `paperless-gpt-password-watchdog` sidecar scans documents tagged with
 `paperless-gpt-ocr-auto` every 15 minutes. When it detects a password-protected

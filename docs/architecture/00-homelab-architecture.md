@@ -290,7 +290,7 @@ Application stacks:
 - `nextflux` — Miniflux frontend at `nextflux.ravil.space`
 - `ntfy` — push notifications at `ntfy.ravil.space`
 - `openhands` — AI coding environment at `openhands.ravil.space`
-- `paperless-ngx` — document management at `paperless.ravil.space`
+- `paperless-ngx` — document management at `paperless.ravil.space`; built-in AI suggestions and chat (LLM via OpenRouter, local embeddings)
 - `paperless-gpt` — AI assistant for Paperless at `paperless-gpt.ravil.space`
 - `rsshub` — RSS generator at `rsshub.ravil.space`
 - `umami` — web analytics at `umami.ravil.space`
