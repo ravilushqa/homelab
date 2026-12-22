@@ -74,6 +74,8 @@ services:
       PAPERLESS_AI_LLM_EMBEDDING_MODEL: intfloat/multilingual-e5-small
       # The embedding model truncates input above 512 tokens.
       PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE: "400"
+      # A full LLM index rebuild on CPU exceeds the default 30 min task limit.
+      PAPERLESS_WORKER_TIMEOUT: "14400"
       PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
       PAPERLESS_SOCIALACCOUNT_PROVIDERS: >-
         {"openid_connect":{"SCOPE":["openid","profile","email"],"OAUTH_PKCE_ENABLED":true,"APPS":[{"provider_id":"pocket-id","name":"Pocket-ID","client_id":"${PAPERLESS_OIDC_CLIENT_ID}","secret":"${PAPERLESS_OIDC_CLIENT_SECRET}","settings":{"server_url":"https://pocketid.ravil.space"}}]}}
