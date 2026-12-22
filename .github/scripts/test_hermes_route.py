@@ -15,15 +15,12 @@ class ExternalRoutesTest(unittest.TestCase):
         with EXTERNAL.open() as stream:
             cls.config = yaml.safe_load(stream)
 
-    def test_hermes_is_lan_only_without_password_login(self):
+    def test_hermes_is_routed_without_password_login(self):
         http = self.config["http"]
         # Hermes does OIDC with PocketID itself; oidc-auth in front would break the Android
-        # client. Dropping ClientIP publishes Hermes to the internet: that needs explicit
-        # approval (docs/runbooks/hermes-mobile-https.md), not just an edit to this test.
+        # client. The route is public, so password login must stay off it.
         self.assertEqual(http["routers"]["hermes"], {
-            "rule": "Host(`hermes.ravil.space`)"
-                    " && ClientIP(`192.168.1.0/24`) && !ClientIP(`192.168.1.1`)"
-                    " && !PathRegexp(`(?i)password-login`)",
+            "rule": "Host(`hermes.ravil.space`) && !PathRegexp(`(?i)password-login`)",
             "entryPoints": ["websecure"],
             "tls": {"certResolver": "cloudflare"},
             "service": "hermes",

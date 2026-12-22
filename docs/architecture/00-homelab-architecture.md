@@ -306,7 +306,7 @@ Platform/support stacks:
 - `traefik` — Docker reverse proxy, OIDC middleware integration and CrowdSec (scanner bans); `traefik/dynamic/external.yml` also routes
   to non-Docker backends: Home Assistant (`ha`, → `192.168.1.153:8123`), Proxmox VE (`proxmox`, OIDC, → `192.168.1.100:8006`),
   and PBS (`pbs`, OIDC, → `192.168.1.121:8007`). The Hermes dashboard (`hermes`, → `192.168.1.65:9119`)
-  is routed for LAN clients only, with PocketID login inside Hermes and no password login: `docs/runbooks/hermes-mobile-https.md`
+  is public, with PocketID login inside Hermes and no password login through Traefik: `docs/runbooks/hermes-mobile-https.md`
 - `health-core` — Go core of the health agent (`ravilushqa/health-agent`); replaced `health-connect-bridge` on the Hermes LXC
   (retired, no longer routed). Public only exact routes on `health-core.ravil.space` (no OIDC, pre-shared tokens):
   `POST /ingest/health-connect` (`X-Health-Token`, HC Webhook app), `GET /nutrition/queue` and

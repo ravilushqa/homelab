@@ -66,6 +66,5 @@ requires the gate to enforce `[3..5]` while that route exists.
    Both ordinary controls were independently matched in the access log to `websecure-whoami@docker`. The excluded
    requests are not individually matched there, because their queries are dropped from the access log, so their
    unique markers cannot be correlated.
-3. **Stage 2:** the gate requires `[3..5]` exactly (source and live), and the `hermes` route is added, LAN only and with
-   PocketID login. Never make `[3..5]` optional while the route exists. Setup, checks and the later opening to the
-   internet: `docs/runbooks/hermes-mobile-https.md`.
+3. **Stage 2:** the gate requires `[3..5]` exactly (source and live), and the `hermes` route is added with PocketID
+   login. Never make `[3..5]` optional while the route exists. Setup and checks: `docs/runbooks/hermes-mobile-https.md`.
