@@ -11,7 +11,7 @@ flowchart LR
   Users((Internet)) -->|443| UniFi[UniFi Express]
   UniFi --> Traefik[Komodo Traefik]
   Traefik --> Stacks[Docker stacks]
-  Traefik --> Lan[HA, Proxmox, PBS]
+  Traefik --> Lan[HA, Proxmox, PBS, Hermes]
   Traefik -->|SNI passthrough| K8s[Talos K8s<br/>Cilium Gateway]
 ```
 
@@ -68,6 +68,7 @@ flowchart LR
 ### Proxmox guests (routed by the Komodo Traefik file provider)
 - [Home Assistant OS](https://www.home-assistant.io/) — VM 105.
 - Proxmox VE and Proxmox Backup Server web UIs.
+- Hermes Agent dashboard — LXC 114, LAN only, PocketID login.
 
 ---
 
