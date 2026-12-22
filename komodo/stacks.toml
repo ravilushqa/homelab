@@ -264,6 +264,8 @@ server_id = "Local"
 repo = "ravilushqa/homelab"
 branch = "main"
 run_directory = "komodo/stacks/paperless-ngx"
+# One-shot container that prepares a volume and exits; not a failed service
+ignore_services = ["paperless-mcp-init"]
 environment = """
 PAPERLESS_DB_PASSWORD = [[PAPERLESS_DB_PASSWORD]]
 PAPERLESS_SECRET_KEY = [[PAPERLESS_SECRET_KEY]]
@@ -271,6 +273,9 @@ PAPERLESS_API_TOKEN = [[PAPERLESS_API_TOKEN]]
 PAPERLESS_OIDC_CLIENT_ID = [[PAPERLESS_OIDC_CLIENT_ID]]
 PAPERLESS_OIDC_CLIENT_SECRET = [[PAPERLESS_OIDC_CLIENT_SECRET]]
 PAPERLESS_GPT_OPENAI_KEY = [[PAPERLESS_GPT_OPENAI_KEY]]
+PAPERLESS_MCP_OIDC_CLIENT_ID = [[PAPERLESS_MCP_OIDC_CLIENT_ID]]
+PAPERLESS_MCP_OIDC_CLIENT_SECRET = [[PAPERLESS_MCP_OIDC_CLIENT_SECRET]]
+PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY = [[PAPERLESS_MCP_OIDC_JWT_SIGNING_KEY]]
 """
 
 # ─── Tools ───────────────────────────────────────────────────────

@@ -292,6 +292,10 @@ Application stacks:
 - `openhands` — AI coding environment at `openhands.ravil.space`
 - `paperless-ngx` — document management at `paperless.ravil.space`
 - `paperless-gpt` — AI assistant for Paperless at `paperless-gpt.ravil.space`
+- `paperless-mcp` — MCP server for Paperless (service of the `paperless-ngx` stack) at `paperless-mcp.ravil.space/mcp`, used by Claude
+  as a claude.ai custom connector. Reads and changes documents with `PAPERLESS_API_TOKEN`; no `oidc-auth` middleware: it runs its own
+  OAuth flow with sign-in at PocketID. `/mcp`, token, registration and discovery routes accept only Anthropic's connector IP ranges;
+  the consent and callback pages are public
 - `rsshub` — RSS generator at `rsshub.ravil.space`
 - `umami` — web analytics at `umami.ravil.space`
 - `your_spotify` — Spotify stats at `spotify.ravil.space` and API at `spotify-server.ravil.space`
