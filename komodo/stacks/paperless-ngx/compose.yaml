@@ -57,6 +57,8 @@ services:
       PAPERLESS_URL: https://paperless.ravil.space
       PAPERLESS_ALLOWED_HOSTS: paperless.ravil.space,localhost,webserver
       PAPERLESS_CONSUMER_RECURSIVE: "true"
+      # Since 3.0 Paperless accepts duplicates by default; the same mail attachment arrives often
+      PAPERLESS_CONSUMER_DELETE_DUPLICATES: "true"
       PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
       # Built-in AI (suggestions and document chat). OCR stays in paperless-gpt.
       PAPERLESS_AI_ENABLED: "true"
