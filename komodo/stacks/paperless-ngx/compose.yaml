@@ -58,6 +58,20 @@ services:
       PAPERLESS_ALLOWED_HOSTS: paperless.ravil.space,localhost,webserver
       PAPERLESS_CONSUMER_RECURSIVE: "true"
       PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
+      # Built-in AI (suggestions and document chat). OCR stays in paperless-gpt.
+      PAPERLESS_AI_ENABLED: "true"
+      PAPERLESS_AI_LLM_BACKEND: openai-like
+      PAPERLESS_AI_LLM_ENDPOINT: https://openrouter.ai/api/v1
+      PAPERLESS_AI_LLM_API_KEY: ${PAPERLESS_GPT_OPENAI_KEY}
+      PAPERLESS_AI_LLM_MODEL: openai/gpt-6-luna
+      # GPT-6 rejects function tools on chat completions unless reasoning is off.
+      PAPERLESS_AI_LLM_EXTRA_PARAMS: '{"reasoning_effort":"none"}'
+      PAPERLESS_AI_LLM_OUTPUT_LANGUAGE: de-de
+      # Embeddings run locally, so indexing does not send the archive anywhere.
+      PAPERLESS_AI_LLM_EMBEDDING_BACKEND: huggingface
+      PAPERLESS_AI_LLM_EMBEDDING_MODEL: intfloat/multilingual-e5-small
+      # The embedding model truncates input above 512 tokens.
+      PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE: "400"
       PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
       PAPERLESS_SOCIALACCOUNT_PROVIDERS: >-
         {"openid_connect":{"SCOPE":["openid","profile","email"],"OAUTH_PKCE_ENABLED":true,"APPS":[{"provider_id":"pocket-id","name":"Pocket-ID","client_id":"${PAPERLESS_OIDC_CLIENT_ID}","secret":"${PAPERLESS_OIDC_CLIENT_SECRET}","settings":{"server_url":"https://pocketid.ravil.space"}}]}}
