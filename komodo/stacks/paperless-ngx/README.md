@@ -17,7 +17,7 @@ Paperless-ngx's own AI runs next to paperless-gpt:
 - **Paperless-ngx:** on-demand suggestions, document chat and similar documents. The LLM is `openai/gpt-6-luna` through OpenRouter, with the same key as paperless-gpt. Embeddings are computed locally.
 - **paperless-gpt:** vision OCR (Paperless only offers Azure AI for remote OCR) and tag-triggered metadata.
 
-The LLM index is built by the nightly task (02:10). To build it right away, run `document_llmindex rebuild` in the `webserver` container.
+The LLM index is built by the nightly task (02:10). To build it right away, run `document_llmindex rebuild` in the `webserver` container. `PAPERLESS_WORKER_TIMEOUT` is 4 hours because a full rebuild on CPU does not fit in the default 30 minutes; the limit applies to every background task, and with one worker a long task delays the queue behind it.
 
 To tag new documents automatically with the built-in AI, create a workflow with the "Apply AI Suggestions" action in the Paperless UI. Do not let it and `paperless-gpt-auto` process the same documents, or each one is paid for twice.
 
