@@ -9,6 +9,21 @@ http:
       tls: { certResolver: cloudflare }
       service: ha
 
+    # Hermes signs users in through PocketID itself: the Android client can't pass
+    # an interactive interceptor such as oidc-auth in front of it.
+    # LAN only for now: any other client gets Traefik's 404. 192.168.1.1 is left out so
+    # traffic the router hairpins or masquerades never counts as LAN.
+    # Password login is not routed at all; it stays on the direct LAN port only.
+    # Opening this to the internet is a separate step: docs/runbooks/hermes-mobile-https.md
+    hermes:
+      rule: >-
+        Host(`hermes.ravil.space`)
+        && ClientIP(`192.168.1.0/24`) && !ClientIP(`192.168.1.1`)
+        && !PathRegexp(`(?i)password-login`)
+      entryPoints: [websecure]
+      tls: { certResolver: cloudflare }
+      service: hermes
+
     # OIDC in front of PVE's own login. Terraform and cluster traffic reach
     # PVE directly on 192.168.1.100:8006, so they don't go through this
     proxmox:
@@ -31,6 +46,9 @@ http:
     ha:
       loadBalancer:
         servers: [{ url: "http://192.168.1.153:8123" }]
+    hermes:
+      loadBalancer:
+        servers: [{ url: "http://192.168.1.65:9119" }]
     proxmox:
       loadBalancer:
         serversTransport: proxmox

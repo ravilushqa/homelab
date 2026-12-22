@@ -30,7 +30,9 @@ Scope notes:
   query strings out of the Traefik access log. It does not affect Umami, and these labels do not affect logs.
 
 Tests: `python3 -m unittest discover -s .github/scripts -p 'test_*.py'`. `test_hermes_privacy.py` checks
-the exact label values, matches and lookalikes using synthetic markers, that `[0..2]` are unchanged, and that no Hermes route exists.
+the exact label values, matches and lookalikes using synthetic markers, and that `[0..2]` are unchanged. In stage 2 it
+also forbids any Hermes Komodo stack or Docker-label route, allows only the reviewed `hermes` file-provider router, and
+requires the gate to enforce `[3..5]` while that route exists.
 
 ## Rollout (staged; do not reorder)
 
@@ -48,12 +50,22 @@ the exact label values, matches and lookalikes using synthetic markers, that `[0
 
    Each value must equal the normalized pattern in `test_hermes_privacy.py` `EXPECTED`, ending in a single `$`.
    Then send one request to an excluded path and one to an ordinary path on an existing host, and confirm in Umami
-   that only the ordinary one appears.
-3. **Stage 2 (PR #957), only after step 2:** make the gate require `[3..5]` (source and live) and add
-   the Hermes route.
+   that only the ordinary one appears. Use a standard browser User-Agent for the ordinary (positive-control)
+   request: Umami acceptance was observed to depend on the User-Agent (see result below).
 
-## Open blockers
+   **Result (done):** the label check passed (`ignoreURLs[0..5]` in the running Traefik). The first Umami
+   smoke used the custom User-Agent `Hermes-Privacy-Verification/1.0`, and even its ordinary-path control produced
+   no event, so it was inconclusive. That was a flaw in the probe, not proof of an Umami outage. The rerun through
+   the existing `whoami` ingress sent five requests, all `200`:
+   - **Same standard Android browser User-Agent (four requests):** ordinary control → **1** Umami event; auth
+     callback → **0**; `/api/ws` → **0**; file-ticket download → **0**. This is a valid positive-control proof that
+     the excluded paths are dropped.
+   - **Old custom User-Agent (fifth request):** a second ordinary control → **0** events, which shows Umami
+     acceptance depends on the User-Agent (which Umami/feeder filter does it is not established).
 
-- Native Android LAN **login only** is confirmed (by Ravil). Chat and WebSocket reconnect are
-  **not** confirmed yet, neither on LAN nor through the public route; check both in stage 2.
-- The live Umami check in step 2 has not been run yet; it is pending the stage-1 deploy.
+   Both ordinary controls were independently matched in the access log to `websecure-whoami@docker`. The excluded
+   requests are not individually matched there, because their queries are dropped from the access log, so their
+   unique markers cannot be correlated.
+3. **Stage 2:** the gate requires `[3..5]` exactly (source and live), and the `hermes` route is added, LAN only and with
+   PocketID login. Never make `[3..5]` optional while the route exists. Setup, checks and the later opening to the
+   internet: `docs/runbooks/hermes-mobile-https.md`.
