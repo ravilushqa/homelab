@@ -6,6 +6,10 @@ These controls reduce retries; they do not enforce a hard $5 spending cap. Faile
 
 Documents longer than `OCR_LIMIT_PAGES` must be explicitly held for metadata-only processing, with existing OCR preserved. Compose cannot enforce this per-document policy by itself; operators must enforce it during recovery.
 
+# Duplicates
+
+`PAPERLESS_CONSUMER_DELETE_DUPLICATES` is on: a file whose checksum matches a document already in Paperless, including one in the trash, is discarded instead of consumed. To import a deleted document again, empty the trash first. Documents imported before this setting stay as they are.
+
 # Built-in Paperless AI
 
 Paperless-ngx's own AI runs next to paperless-gpt:

@@ -290,7 +290,7 @@ Application stacks:
 - `nextflux` — Miniflux frontend at `nextflux.ravil.space`
 - `ntfy` — push notifications at `ntfy.ravil.space`
 - `openhands` — AI coding environment at `openhands.ravil.space`
-- `paperless-ngx` — document management at `paperless.ravil.space`; built-in AI suggestions and chat (LLM via OpenRouter, local embeddings)
+- `paperless-ngx` — document management at `paperless.ravil.space`; built-in AI suggestions and chat (LLM via OpenRouter, local embeddings); duplicate files are rejected on import
 - `paperless-gpt` — AI assistant for Paperless at `paperless-gpt.ravil.space`
 - `paperless-mcp` — MCP server for Paperless (service of the `paperless-ngx` stack) at `paperless-mcp.ravil.space/mcp`, used by Claude
   as a claude.ai custom connector. Reads and changes documents as the non-admin Paperless user `claude-mcp`, which the
