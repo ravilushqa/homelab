@@ -2,7 +2,16 @@
   "listen": "0.0.0.0:8080",
   "database": "/data/agent-hub.db",
   "agents": [
-    { "id": "claude", "token_env": "HUB_CLAUDE_TOKEN", "memory": true },
+    {
+      "id": "claude",
+      "token_env": "HUB_CLAUDE_TOKEN",
+      "memory": true,
+      "wake": {
+        "type": "claude_routine",
+        "url": "https://api.anthropic.com/v1/claude_code/routines/trig_01HU3VGtnmREF4d2B3zUUxjd/fire",
+        "key_env": "CLAUDE_ROUTINE_TOKEN"
+      }
+    },
     {
       "id": "hermes",
       "token_env": "HUB_HERMES_TOKEN",
@@ -17,5 +26,5 @@
     "jwks_url": "https://pocketid.ravil.space/.well-known/jwks.json",
     "clients": { "agent-hub-claude": "claude" }
   },
-  "sync": { "at": "23:30", "timezone": "Europe/Berlin", "coordinator": "hermes" }
+  "sync": { "at": "23:30", "timezone": "Europe/Berlin", "coordinator": "claude" }
 }
