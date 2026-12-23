@@ -1,0 +1,28 @@
+# agent-hub: tasks and shared memory for personal AI agents
+# (source: ravilushqa/agent-hub). LAN only: it has no OAuth yet, so no Traefik route.
+services:
+  agent-hub:
+    # The GHCR package is private: Komodo logs in with the registry account set in stacks.toml.
+    image: ghcr.io/ravilushqa/agent-hub:${AGENT_HUB_IMAGE_TAG:?set an image tag (sha-...)}
+    container_name: agent-hub
+    restart: unless-stopped
+    # LAN only without pinning an IP: the Komodo LXC's sole NIC is on the LAN and the router forwards only 443.
+    ports:
+      - "8093:8080"
+    environment:
+      HUB_CLAUDE_TOKEN: ${HUB_CLAUDE_TOKEN:?HUB_CLAUDE_TOKEN is required}
+      HUB_HERMES_TOKEN: ${HUB_HERMES_TOKEN:?HUB_HERMES_TOKEN is required}
+      HERMES_API_KEY: ${HERMES_API_KEY:?HERMES_API_KEY is required}
+    volumes:
+      - ./config.json:/etc/agent-hub/config.json:ro
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    labels:
+      traefik.enable: "false"
+
+volumes:
+  data:
