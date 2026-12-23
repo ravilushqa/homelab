@@ -195,6 +195,7 @@ Terraform manages the LXCs in `var.lxc` (`terraform/homelab.auto.tfvars`): 103, 
 They have `prevent_destroy`: a plan that would destroy or replace one (e.g. a mount point that
 differs from the host, which forces replacement) fails instead of applying.
 `hermes` (114) and `vless-gateway` (125) are intentionally unmanaged.
+Hermes settings for Agent Hub are applied by hand from `docs/runbooks/hermes-agent-hub.md`.
 
 ### Storage
 
