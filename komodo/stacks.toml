@@ -525,3 +525,21 @@ run_directory = "komodo/stacks/wedding"
 # 03:00) and redeploys it.
 poll_for_updates = true
 auto_update = true
+
+[[stack]]
+name = "agent-hub"
+description = "Hub for tasks and shared memory between personal AI agents (LAN only)"
+tags = ["ai", "tools"]
+# The image tag is pinned on purpose: bump it in this file.
+auto_update = false
+[stack.config]
+server_id = "Local"
+repo = "ravilushqa/homelab"
+branch = "main"
+run_directory = "komodo/stacks/agent-hub"
+environment = """
+AGENT_HUB_IMAGE_TAG = sha-f45b476cf70f90e88b53c08e245709ba78ba682b
+HUB_CLAUDE_TOKEN = [[AGENT_HUB_CLAUDE_TOKEN]]
+HUB_HERMES_TOKEN = [[AGENT_HUB_HERMES_TOKEN]]
+HERMES_API_KEY = [[AGENT_HUB_HERMES_API_KEY]]
+"""
