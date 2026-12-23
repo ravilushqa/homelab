@@ -1,12 +1,14 @@
 # agent-hub: tasks and shared memory for personal AI agents
-# (source: ravilushqa/agent-hub). LAN only: it has no OAuth yet, so no Traefik route.
+# (source: ravilushqa/agent-hub). Two listeners:
+#   8080 static agent tokens, LAN only (komodo.lan:8093)
+#   8081 PocketID access tokens only, published at https://hub.ravil.space for the Claude app
 services:
   agent-hub:
     # The GHCR package is private: Komodo logs in with the registry account set in stacks.toml.
     image: ghcr.io/ravilushqa/agent-hub:${AGENT_HUB_IMAGE_TAG:?set an image tag (sha-...)}
     container_name: agent-hub
     restart: unless-stopped
-    # LAN only without pinning an IP: the Komodo LXC's sole NIC is on the LAN and the router forwards only 443.
+    # Only 8080 is published on the host, LAN only without pinning an IP: the Komodo LXC's sole NIC is on the LAN and the router forwards only 443.
     ports:
       - "8093:8080"
     environment:
@@ -21,8 +23,26 @@ services:
       - /tmp
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    networks:
+      - traefik
     labels:
-      traefik.enable: "false"
+      - "traefik.enable=true"
+      # Only the MCP endpoint and the OAuth resource metadata are reachable from the internet
+      - "traefik.http.routers.agent-hub.rule=Host(`hub.ravil.space`) && (Path(`/mcp`) || PathPrefix(`/.well-known/oauth-protected-resource`))"
+      - "traefik.http.routers.agent-hub.entrypoints=websecure"
+      - "traefik.http.routers.agent-hub.tls.certresolver=cloudflare"
+      # Only the Claude app calls this, from Anthropic's connector ranges (same list as paperless-mcp).
+      # The ranges are shared by all Anthropic customers, so they do not replace the sign-in.
+      - "traefik.http.routers.agent-hub.middlewares=agent-hub-anthropic"
+      - "traefik.http.middlewares.agent-hub-anthropic.ipallowlist.sourcerange=160.79.104.0/21,153.61.216.0/21"
+      # OAuth is native: the hub checks PocketID access tokens itself
+      - "traefik.http.services.agent-hub.loadbalancer.server.port=8081"
+      - "traefik.docker.network=traefik_default"
 
 volumes:
   data:
+
+networks:
+  traefik:
+    name: traefik_default
+    external: true

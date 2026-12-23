@@ -528,7 +528,7 @@ auto_update = true
 
 [[stack]]
 name = "agent-hub"
-description = "Hub for tasks and shared memory between personal AI agents (LAN only)"
+description = "Hub for tasks and shared memory between personal AI agents (PocketID OAuth for the public endpoint)"
 tags = ["ai", "tools"]
 # The image tag is pinned on purpose: bump it in this file.
 auto_update = false
@@ -541,7 +541,7 @@ run_directory = "komodo/stacks/agent-hub"
 registry_provider = "ghcr.io"
 registry_account = "ravilushqa"
 environment = """
-AGENT_HUB_IMAGE_TAG = sha-f45b476cf70f90e88b53c08e245709ba78ba682b
+AGENT_HUB_IMAGE_TAG = sha-eead77e6fcfd2085d99f8c661660800bb4f6462f
 HUB_CLAUDE_TOKEN = [[AGENT_HUB_CLAUDE_TOKEN]]
 HUB_HERMES_TOKEN = [[AGENT_HUB_HERMES_TOKEN]]
 HERMES_API_KEY = [[AGENT_HUB_HERMES_API_KEY]]
