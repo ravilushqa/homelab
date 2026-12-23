@@ -537,6 +537,9 @@ server_id = "Local"
 repo = "ravilushqa/homelab"
 branch = "main"
 run_directory = "komodo/stacks/agent-hub"
+# Private GHCR package: needs the ghcr.io / ravilushqa registry account in Komodo.
+registry_provider = "ghcr.io"
+registry_account = "ravilushqa"
 environment = """
 AGENT_HUB_IMAGE_TAG = sha-f45b476cf70f90e88b53c08e245709ba78ba682b
 HUB_CLAUDE_TOKEN = [[AGENT_HUB_CLAUDE_TOKEN]]
