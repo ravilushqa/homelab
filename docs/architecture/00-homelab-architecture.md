@@ -322,7 +322,7 @@ Platform/support stacks:
 - `grafana-lgtm` — local LGTM observability stack plus cAdvisor and Docker socket proxy
 - `github-runner` — ephemeral self-hosted GitHub Actions runner
 - `pocketid` — PocketID OIDC provider at `pocketid.ravil.space` (migrated from LXC `104`)
-- `agent-hub` — LAN-only hub for tasks and shared memory between AI agents on `komodo.lan:8079`, SQLite; calls the Hermes API server
+- `agent-hub` — LAN-only hub for tasks and shared memory between AI agents on `komodo.lan:8093`, SQLite; calls the Hermes API server
 - `honcho` — LAN-only memory backend API on `komodo.lan:8077`, with PostgreSQL/pgvector and Redis
 - `komodo-core`, `komodo-periphery`, `komodo-mongo` — Komodo itself, present on the Docker host
 

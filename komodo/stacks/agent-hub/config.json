@@ -7,7 +7,7 @@
       "id": "hermes",
       "token_env": "HUB_HERMES_TOKEN",
       "memory": true,
-      "wake": { "type": "hermes_runs", "url": "http://192.168.1.65:8642", "key_env": "HERMES_API_KEY" }
+      "wake": { "type": "hermes_runs", "url": "http://hermes.lan:8642", "key_env": "HERMES_API_KEY" }
     }
   ]
 }

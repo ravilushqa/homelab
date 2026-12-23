@@ -8,7 +8,7 @@ services:
     restart: unless-stopped
     # LAN only without pinning an IP: the Komodo LXC's sole NIC is on the LAN and the router forwards only 443.
     ports:
-      - "8079:8080"
+      - "8093:8080"
     environment:
       HUB_CLAUDE_TOKEN: ${HUB_CLAUDE_TOKEN:?HUB_CLAUDE_TOKEN is required}
       HUB_HERMES_TOKEN: ${HUB_HERMES_TOKEN:?HUB_HERMES_TOKEN is required}
