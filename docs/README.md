@@ -6,6 +6,7 @@
 - [Bootstrap](runbooks/bootstrap.md) — rebuild the Talos cluster from scratch
 - [Troubleshooting](runbooks/troubleshooting.md) — where to look when something is down
 - [Hermes mobile HTTPS](runbooks/hermes-mobile-https.md) — `hermes.ravil.space` with PocketID login
+- [Hermes and Agent Hub](runbooks/hermes-agent-hub.md) — Hermes API server, firewall and MCP entry for the hub
 - [ADRs](adr/README.md) — recorded architecture decisions
 
 ## Architecture at a glance
