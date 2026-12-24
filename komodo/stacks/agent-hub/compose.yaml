@@ -16,6 +16,7 @@ services:
       HUB_HERMES_TOKEN: ${HUB_HERMES_TOKEN:?HUB_HERMES_TOKEN is required}
       HERMES_API_KEY: ${HERMES_API_KEY:?HERMES_API_KEY is required}
       CLAUDE_ROUTINE_TOKEN: ${CLAUDE_ROUTINE_TOKEN:?CLAUDE_ROUTINE_TOKEN is required}
+      HUB_GITHUB_TOKEN: ${HUB_GITHUB_TOKEN:?HUB_GITHUB_TOKEN is required}
     volumes:
       - ./config.json:/etc/agent-hub/config.json:ro
       - data:/data
