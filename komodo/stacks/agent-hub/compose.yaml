@@ -1,7 +1,7 @@
 # agent-hub: tasks and shared memory for personal AI agents
 # (source: ravilushqa/agent-hub). Two listeners:
 #   8080 static agent tokens, LAN only (komodo.lan:8093)
-#   8081 PocketID access tokens only, published at https://hub.ravil.space for the Claude app
+#   8081 PocketID access tokens only, published at https://hub.ravil.space for the Claude app and Muse
 services:
   agent-hub:
     # The GHCR package is private: Komodo logs in with the registry account set in stacks.toml.
@@ -32,10 +32,7 @@ services:
       - "traefik.http.routers.agent-hub.rule=Host(`hub.ravil.space`) && (Path(`/mcp`) || PathPrefix(`/.well-known/oauth-protected-resource`))"
       - "traefik.http.routers.agent-hub.entrypoints=websecure"
       - "traefik.http.routers.agent-hub.tls.certresolver=cloudflare"
-      # Only the Claude app calls this, from Anthropic's connector ranges (same list as paperless-mcp).
-      # The ranges are shared by all Anthropic customers, so they do not replace the sign-in.
-      - "traefik.http.routers.agent-hub.middlewares=agent-hub-anthropic"
-      - "traefik.http.middlewares.agent-hub-anthropic.ipallowlist.sourcerange=160.79.104.0/21,153.61.216.0/21"
+      # No IP allowlist: Meta publishes no egress ranges for Muse connectors, so the sign-in is the only gate.
       # OAuth is native: the hub checks PocketID access tokens itself
       - "traefik.http.services.agent-hub.loadbalancer.server.port=8081"
       - "traefik.docker.network=traefik_default"

@@ -17,14 +17,15 @@
       "token_env": "HUB_HERMES_TOKEN",
       "memory": true,
       "wake": { "type": "hermes_runs", "url": "http://hermes.lan:8642", "key_env": "HERMES_API_KEY" }
-    }
+    },
+    { "id": "muse", "memory": true }
   ],
   "public": {
     "listen": "0.0.0.0:8081",
     "url": "https://hub.ravil.space/mcp",
     "issuer": "https://pocketid.ravil.space",
     "jwks_url": "https://pocketid.ravil.space/.well-known/jwks.json",
-    "clients": { "agent-hub-claude": "claude" }
+    "clients": { "agent-hub-claude": "claude", "agent-hub-muse": "muse" }
   },
   "sync": { "at": "23:30", "timezone": "Europe/Berlin", "coordinator": "claude" }
 }

@@ -7,6 +7,7 @@
 - [Troubleshooting](runbooks/troubleshooting.md) — where to look when something is down
 - [Hermes mobile HTTPS](runbooks/hermes-mobile-https.md) — `hermes.ravil.space` with PocketID login
 - [Hermes and Agent Hub](runbooks/hermes-agent-hub.md) — Hermes API server, firewall and MCP entry for the hub
+- [Muse and Agent Hub](runbooks/agent-hub-muse.md) — PocketID client and Muse custom connector
 - [ADRs](adr/README.md) — recorded architecture decisions
 
 ## Architecture at a glance
