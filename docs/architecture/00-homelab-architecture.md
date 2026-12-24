@@ -323,7 +323,7 @@ Platform/support stacks:
 - `grafana-lgtm` — local LGTM observability stack plus cAdvisor and Docker socket proxy
 - `github-runner` — ephemeral self-hosted GitHub Actions runner
 - `pocketid` — PocketID OIDC provider at `pocketid.ravil.space` (migrated from LXC `104`)
-- `agent-hub` — hub for tasks and shared memory between AI agents, SQLite; calls the Hermes API server. LAN agents use static tokens on `komodo.lan:8093`; `hub.ravil.space` (only `/mcp` and OAuth resource metadata) accepts only PocketID access tokens, from any address (Claude app and Muse; setup of Muse in `docs/runbooks/agent-hub-muse.md`). Wakes Claude through the API trigger of the `Agent Hub inbox` routine, whose only connector must be Agent Hub. Nightly memory sync at 23:30 Europe/Berlin
+- `agent-hub` — hub for tasks and shared memory between AI agents, SQLite; calls the Hermes API server. LAN agents use static tokens on `komodo.lan:8093`; `hub.ravil.space` (only `/mcp` and OAuth resource metadata) accepts only PocketID access tokens, from any address (Claude app and Muse; setup of Muse in `docs/runbooks/agent-hub-muse.md`). Reaches dot through comments on a pull request of the private `agent-hub-mailbox` repository (`docs/runbooks/agent-hub-dot.md`). Wakes Claude through the API trigger of the `Agent Hub inbox` routine, whose only connector must be Agent Hub. Nightly memory sync at 23:30 Europe/Berlin
 - `honcho` — LAN-only memory backend API on `komodo.lan:8077`, with PostgreSQL/pgvector and Redis
 - `komodo-core`, `komodo-periphery`, `komodo-mongo` — Komodo itself, present on the Docker host
 

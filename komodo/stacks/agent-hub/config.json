@@ -18,7 +18,16 @@
       "memory": true,
       "wake": { "type": "hermes_runs", "url": "http://hermes.lan:8642", "key_env": "HERMES_API_KEY" }
     },
-    { "id": "muse", "memory": true }
+    { "id": "muse", "memory": true },
+    {
+      "id": "dot",
+      "wake": {
+        "type": "github_comment",
+        "url": "https://api.github.com/repos/ravilushqa/agent-hub-mailbox/issues/1",
+        "key_env": "HUB_GITHUB_TOKEN",
+        "answer_app": "chatgpt-codex-connector"
+      }
+    }
   ],
   "public": {
     "listen": "0.0.0.0:8081",
