@@ -388,6 +388,10 @@ HEALTH_CORE_AGENT_TOKEN = [[HEALTH_CORE_AGENT_TOKEN]]
 HEALTH_CORE_NUTRITION_TOKEN = [[HEALTH_CORE_NUTRITION_TOKEN]]
 # The Health Core app saves meals with its own button (health-agent ADR 0001, amendment 2).
 HEALTH_CORE_APP_MEALS = true
+# Set the Komodo secret before deployment. An enabled kitchen requires the token at startup.
+HEALTH_CORE_HOMEASSISTANT_URL = http://192.168.1.153:8123
+HEALTH_CORE_HOMEASSISTANT_PANTRY_LIST = todo.produkty_doma
+HEALTH_CORE_HOMEASSISTANT_TOKEN = [[HEALTH_CORE_HOMEASSISTANT_TOKEN]]
 # Meals are confirmed with a button in health-core's own bot (health-agent deploy/README.md §5).
 # The private chat with the bot has the user's id as its chat id.
 HEALTH_CORE_TELEGRAM_TOKEN = [[HEALTH_CORE_TELEGRAM_TOKEN]]

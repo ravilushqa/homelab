@@ -312,6 +312,9 @@ Platform/support stacks:
   (retired, no longer routed). Public only exact routes on `health-core.ravil.space` (no OIDC, pre-shared tokens):
   `POST /ingest/health-connect` (`X-Health-Token`, HC Webhook app), `GET /nutrition/queue` and
   `POST /nutrition/ack` (`X-Nutrition-Token`, nutrition app), `POST /nutrition/meals[/cancel]` (same token, the app's own meal Save / Undo, `HEALTH_CORE_APP_MEALS`), and the app's other exact `/nutrition/...` routes (same token: goals, usual meals, coach conversation and memory, Hevy integration, workouts; all of `/nutrition/` is excluded from Umami); the owner's Claude connector at `/nutrition/mcp` (MCP; PocketID access tokens of the `health-core-claude` client only, routed for Anthropic's addresses only; meals are logged without a button); read API/MCP (`/v1/...`) LAN-only on `komodo.lan:8078`, with PostgreSQL; deployed continuously: `.github/workflows/health-core-autodeploy.yaml` (every 5 min on the homelab runner) pulls the `:main` image tag through Komodo and redeploys the service when it moved (Komodo's own `auto_update` runs only daily at 03:00; a `sha-<commit>` tag holds a version).
+  The kitchen reads `todo.produkty_doma` via `GET /nutrition/kitchen` and shows recipes with
+  `POST /nutrition/kitchen/recipe` via Home Assistant. Set the Komodo secret
+  `HEALTH_CORE_HOMEASSISTANT_TOKEN` before deployment. With the LAN URL set, a missing token prevents startup.
   Meals: auto-confirm mode (`HEALTH_CORE_MEAL_AUTOCONFIRM`, no Telegram bot): the agent token logs meals over MCP without a
   confirmation step; the nutrition app polls health-core and writes them to Health Connect, with a meal type
   (breakfast/lunch/dinner/snack, given by the agent or inferred from the local start time)
