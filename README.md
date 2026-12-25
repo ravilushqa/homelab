@@ -62,7 +62,7 @@ flowchart LR
 - [Ntfy](https://ntfy.sh/) — push notifications.
 - [Umami](https://umami.is/) — web analytics.
 - [Dozzle](https://dozzle.dev/) — Docker log viewer.
-- Guest door access, Honcho (LAN-only memory API), health-core (Health Connect ingest + LAN read API), still-relay (one focus watch across phone, Mac and browser), agent-hub (hub for tasks and shared memory between AI agents; `hub.ravil.space` accepts only PocketID sign-in from Claude and Muse), wedding (static invitation site) — small custom apps.
+- Guest door access, Honcho (LAN-only memory API), health-core (Health Connect ingest, LAN read API and Home Assistant kitchen), still-relay (one focus watch across phone, Mac and browser), agent-hub (hub for tasks and shared memory between AI agents; `hub.ravil.space` accepts only PocketID sign-in from Claude and Muse), wedding (static invitation site) — small custom apps.
 - Platform: Traefik, PocketID, Grafana LGTM, GitHub Actions runner.
 
 ### Proxmox guests (routed by the Komodo Traefik file provider)

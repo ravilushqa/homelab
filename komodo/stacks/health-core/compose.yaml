@@ -35,6 +35,12 @@ services:
       # The Health Core app's own Save / Undo of meals (POST /nutrition/meals[/cancel], the
       # nutrition token; health-agent ADR 0001 amendment 2, docs/food-app-poc.md).
       HEALTH_CORE_APP_MEALS: ${HEALTH_CORE_APP_MEALS:-false}
+      # The app's kitchen (health-agent docs/decisions.md): products at home and the recipe
+      # screen through Home Assistant. Off while the URL is empty. The token is a long-lived
+      # access token of a non-admin Home Assistant user.
+      HEALTH_CORE_HOMEASSISTANT_URL: ${HEALTH_CORE_HOMEASSISTANT_URL:-}
+      HEALTH_CORE_HOMEASSISTANT_TOKEN: ${HEALTH_CORE_HOMEASSISTANT_TOKEN:-}
+      HEALTH_CORE_HOMEASSISTANT_PANTRY_LIST: ${HEALTH_CORE_HOMEASSISTANT_PANTRY_LIST:-}
       # Claude connector (health-agent ADR 0001, amendment 3): public MCP at /nutrition/mcp, only
       # PocketID access tokens of this client, meals logged without a button. An empty client id
       # turns it off.
@@ -152,6 +158,17 @@ services:
       - "traefik.http.routers.health-core-app-workouts.tls.certresolver=cloudflare"
       - "traefik.http.routers.health-core-app-workouts.priority=200"
       - "traefik.http.routers.health-core-app-workouts.service=health-core"
+      # The app's kitchen: products at home, show a recipe.
+      - "traefik.http.routers.health-core-app-kitchen.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/kitchen`) && Method(`GET`)"
+      - "traefik.http.routers.health-core-app-kitchen.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-kitchen.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-kitchen.priority=200"
+      - "traefik.http.routers.health-core-app-kitchen.service=health-core"
+      - "traefik.http.routers.health-core-app-kitchen-recipe.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/kitchen/recipe`) && Method(`POST`)"
+      - "traefik.http.routers.health-core-app-kitchen-recipe.entrypoints=websecure"
+      - "traefik.http.routers.health-core-app-kitchen-recipe.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-app-kitchen-recipe.priority=200"
+      - "traefik.http.routers.health-core-app-kitchen-recipe.service=health-core"
       # The Claude connector: Anthropic's servers only (the app signs in at PocketID in the
       # browser). Excluded from Umami by ignoreURLs[7]; health-core checks the access token.
       - "traefik.http.routers.health-core-connector.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/mcp`)"
