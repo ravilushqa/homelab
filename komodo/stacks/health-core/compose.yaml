@@ -3,7 +3,8 @@
 # the Hermes LXC 114, now retired and unrouted). Public, on its own host: POST
 # /ingest/health-connect for the HC Webhook app, GET /nutrition/queue and POST
 # /nutrition/ack for the nutrition app, POST /nutrition/meals[/cancel] for the app's meal screen,
-# and the app's other /nutrition/... routes (goals, usual meals, coach, memory, Hevy, workouts).
+# and the app's other /nutrition/... routes (goals, usual meals, coach, memory, Hevy, workouts),
+# and the Claude connector at /nutrition/mcp.
 services:
   health-core:
     # HEALTH_CORE_IMAGE_TAG is `main` in stacks.toml: .github/workflows/health-core-autodeploy.yaml
@@ -34,6 +35,13 @@ services:
       # The Health Core app's own Save / Undo of meals (POST /nutrition/meals[/cancel], the
       # nutrition token; health-agent ADR 0001 amendment 2, docs/food-app-poc.md).
       HEALTH_CORE_APP_MEALS: ${HEALTH_CORE_APP_MEALS:-false}
+      # Claude connector (health-agent ADR 0001, amendment 3): public MCP at /nutrition/mcp, only
+      # PocketID access tokens of this client, meals logged without a button. An empty client id
+      # turns it off.
+      HEALTH_CORE_CONNECTOR_CLIENT_ID: ${HEALTH_CORE_CONNECTOR_CLIENT_ID-health-core-claude}
+      HEALTH_CORE_CONNECTOR_URL: https://health-core.ravil.space/nutrition/mcp
+      HEALTH_CORE_CONNECTOR_ISSUER: https://pocketid.ravil.space
+      HEALTH_CORE_CONNECTOR_JWKS_URL: https://pocketid.ravil.space/.well-known/jwks.json
       HEALTH_CORE_TELEGRAM_TOKEN: ${HEALTH_CORE_TELEGRAM_TOKEN:-}
       HEALTH_CORE_TELEGRAM_CHAT_ID: ${HEALTH_CORE_TELEGRAM_CHAT_ID:-}
       HEALTH_CORE_TELEGRAM_ALLOWED_USERS: ${HEALTH_CORE_TELEGRAM_ALLOWED_USERS:-}
@@ -144,6 +152,24 @@ services:
       - "traefik.http.routers.health-core-app-workouts.tls.certresolver=cloudflare"
       - "traefik.http.routers.health-core-app-workouts.priority=200"
       - "traefik.http.routers.health-core-app-workouts.service=health-core"
+      # The Claude connector: Anthropic's servers only (the app signs in at PocketID in the
+      # browser). Excluded from Umami by ignoreURLs[7]; health-core checks the access token.
+      - "traefik.http.routers.health-core-connector.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/mcp`)"
+      - "traefik.http.routers.health-core-connector.entrypoints=websecure"
+      - "traefik.http.routers.health-core-connector.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-connector.priority=200"
+      - "traefik.http.routers.health-core-connector.service=health-core"
+      - "traefik.http.routers.health-core-connector.middlewares=health-core-anthropic@docker,health-core-connector-ratelimit@docker"
+      - "traefik.http.routers.health-core-connector-metadata.rule=Host(`health-core.ravil.space`) && Path(`/nutrition/mcp/.well-known/oauth-protected-resource`)"
+      - "traefik.http.routers.health-core-connector-metadata.entrypoints=websecure"
+      - "traefik.http.routers.health-core-connector-metadata.tls.certresolver=cloudflare"
+      - "traefik.http.routers.health-core-connector-metadata.priority=200"
+      - "traefik.http.routers.health-core-connector-metadata.service=health-core"
+      - "traefik.http.routers.health-core-connector-metadata.middlewares=health-core-anthropic@docker,health-core-connector-ratelimit@docker"
+      # Outbound ranges of Claude connectors: https://platform.claude.com/docs/en/api/ip-addresses
+      - "traefik.http.middlewares.health-core-anthropic.ipallowlist.sourcerange=160.79.104.0/21,153.61.216.0/21"
+      - "traefik.http.middlewares.health-core-connector-ratelimit.ratelimit.average=10"
+      - "traefik.http.middlewares.health-core-connector-ratelimit.ratelimit.burst=50"
       - "traefik.http.services.health-core.loadbalancer.server.port=8080"
       - "traefik.docker.network=traefik_default"
 
