@@ -1,6 +1,6 @@
 services:
   nextflux:
-    image: electh/nextflux:latest@sha256:37752eb6e667e28036464feaceb523f91dcb346f7b7e44e2b1fb1ac9bf2cc815
+    image: electh/nextflux:latest@sha256:f775e8ce010b6f749c65586d92164a231a202f582db12ffc6b1d0540e74e0de2
     container_name: nextflux
     restart: unless-stopped
     networks:

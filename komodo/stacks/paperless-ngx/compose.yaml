@@ -23,7 +23,7 @@ services:
       POSTGRES_PASSWORD: ${PAPERLESS_DB_PASSWORD}
 
   webserver:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
     networks:
       - default
       - traefik
@@ -205,7 +205,7 @@ services:
   # Creates the non-admin user claude-mcp and its token, and shares new documents, tags and so on
   # with it. Uses Paperless's own code: keep the image version equal to webserver's.
   paperless-mcp-access:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
     restart: unless-stopped
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
