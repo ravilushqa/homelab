@@ -1,7 +1,7 @@
 services:
   # VLESS client. qBittorrent's only way to the internet is this SOCKS5 proxy (see the vpn network)
   xray:
-    image: teddysun/xray:26.11.9
+    image: teddysun/xray:26.12.22
     restart: unless-stopped
     configs:
       - source: xray
@@ -21,7 +21,7 @@ services:
       - "traefik.docker.network=traefik_default"
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.1
+    image: lscr.io/linuxserver/qbittorrent:5.3.2
     restart: unless-stopped
     depends_on:
       - xray
@@ -112,7 +112,7 @@ services:
   # Games *arr: IGDB search, grabs through Prowlarr into qBittorrent (category `games`). Import is
   # off (post-processing disabled by default): the PC takes games from the SMB share
   questarr:
-    image: ghcr.io/doezer/questarr:v1.7.2
+    image: ghcr.io/doezer/questarr:v1.7.3
     restart: unless-stopped
     environment:
       TZ: Europe/Berlin
