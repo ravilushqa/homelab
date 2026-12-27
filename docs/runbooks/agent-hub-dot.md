@@ -5,7 +5,7 @@ comments on [agent-hub-mailbox PR 1](https://github.com/ravilushqa/agent-hub-mai
 repository): it posts `hub-question: <task id>` and takes the answer from a comment that dot writes through
 the ChatGPT GitHub app, starting with `dot-answer: <task id>`. Keep that pull request open and unmerged.
 
-dot cannot send tasks or use the shared memory. Task texts and answers stay on GitHub.
+dot cannot send tasks or use the shared memory, and only answers: it has no `accepts_actions`, so actions sent to it are refused. Task texts and answers stay on GitHub.
 
 ## Setup
 
