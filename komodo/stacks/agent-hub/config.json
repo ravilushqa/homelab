@@ -22,11 +22,14 @@
       "accepts_actions": true,
       "token_env": "HUB_HERMES_TOKEN",
       "memory": true,
+      "sync_brief": true,
       "wake": { "type": "hermes_runs", "url": "http://hermes.lan:8642", "key_env": "HERMES_API_KEY" }
     },
-    { "id": "muse", "memory": true, "accepts_actions": true },
+    { "id": "muse", "memory": true, "accepts_actions": true, "sync_brief": true },
     {
       "id": "dot",
+      "sync_relay": true,
+      "sync_brief": true,
       "wake": {
         "type": "github_comment",
         "url": "https://api.github.com/repos/ravilushqa/agent-hub-mailbox/issues/1",
