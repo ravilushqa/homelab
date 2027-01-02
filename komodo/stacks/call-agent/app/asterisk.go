@@ -218,7 +218,9 @@ func (a *Asterisk) Dial(ctx context.Context, call *Call) (Leg, error) {
 		"Channel", "PJSIP/"+number+"@"+a.Endpoint,
 		// Dial bridges the call to an AudioSocket channel. The AudioSocket
 		// dialplan application would not do: it swallows queued DTMF.
-		"Application", "Dial", "Data", "AudioSocket/"+a.AdvertiseAddr+"/"+id,
+		// c(slin): without it the channel takes the trunk's codec and passes raw
+		// A-law to us, while the protocol's audio is PCM16.
+		"Application", "Dial", "Data", "AudioSocket/"+a.AdvertiseAddr+"/"+id+"/c(slin)",
 		"Timeout", "45000", "Async", "true")
 	if err != nil {
 		leg.Hangup()

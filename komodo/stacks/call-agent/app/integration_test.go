@@ -62,11 +62,21 @@ func TestIntegrationRegisterAndCall(t *testing.T) {
 				}
 				speak = time.After(2 * time.Second)
 			case LegAudio:
+				// The square wave must come back as PCM16 samples near ±8000. Loudness
+				// alone is not enough: A-law bytes read as PCM16 are loud too.
+				if len(e.Audio) != frameSize {
+					t.Fatalf("frame of %d bytes, want %d of PCM16 8 kHz", len(e.Audio), frameSize)
+				}
+				good := 0
 				for i := 0; i+1 < len(e.Audio); i += 2 {
-					if v := int16(binary.LittleEndian.Uint16(e.Audio[i:])); v > 4000 || v < -4000 {
-						t.Log("our audio came back from the callee")
-						return
+					v := int(int16(binary.LittleEndian.Uint16(e.Audio[i:])))
+					if max(v, -v) > 7000 && max(v, -v) < 9000 {
+						good++
 					}
+				}
+				if good > frameSize/4 { // more than half of the samples
+					t.Log("our audio came back from the callee")
+					return
 				}
 			case LegHangup:
 				t.Fatalf("hung up: %s (answered=%v)", e.Text, answered)
