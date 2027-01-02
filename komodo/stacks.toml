@@ -564,13 +564,15 @@ branch = "main"
 run_directory = "komodo/stacks/call-agent"
 # Built from source on the host.
 run_build = true
-# Rehearsal mode only. To enable the phone line, set PHONE_ENABLED = true and
-# COMPOSE_PROFILES = phone and add AMI_SECRET / TELEKOM_* (see the stack README).
+# The phone profile runs Asterisk, which signs in at Telekom over the home line.
 environment = """
 GEMINI_API_KEY = [[GEMINI_API_KEY]]
 OWNER_NAME = [[CALL_AGENT_OWNER_NAME]]
 OWNER_EMAIL = [[CALL_AGENT_OWNER_EMAIL]]
 OIDC_CLIENT_ID = [[CALL_AGENT_OIDC_CLIENT_ID]]
 OIDC_CLIENT_SECRET = [[CALL_AGENT_OIDC_CLIENT_SECRET]]
-PHONE_ENABLED = false
+PHONE_ENABLED = true
+COMPOSE_PROFILES = phone
+AMI_SECRET = [[CALL_AGENT_AMI_SECRET]]
+TELEKOM_NUMBER = [[CALL_AGENT_TELEKOM_NUMBER]]
 """

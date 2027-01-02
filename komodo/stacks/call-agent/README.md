@@ -22,25 +22,20 @@ call at a time Asterisk can hand the audio straight to the Go service.
 3. Merge to `main`. In the UI pick a rehearsal mode: the other side is played by a
    model, or typed by you.
 
-## Enabling the phone line
+## Phone line
 
-Add to the stack environment in `komodo/stacks.toml`, and create the secrets in Komodo:
+Enabled in `komodo/stacks.toml` (`PHONE_ENABLED`, `COMPOSE_PROFILES = phone`). Komodo
+secrets: `CALL_AGENT_AMI_SECRET` (any long random string) and `CALL_AGENT_TELEKOM_NUMBER`
+(`+49...`).
 
-```
-PHONE_ENABLED = true
-COMPOSE_PROFILES = phone
-AMI_SECRET = [[CALL_AGENT_AMI_SECRET]]              # any long random string
-TELEKOM_NUMBER = [[CALL_AGENT_TELEKOM_NUMBER]]      # +49...
-TELEKOM_AUTH_USER = [[CALL_AGENT_TELEKOM_AUTH_USER]]
-TELEKOM_PASSWORD = [[CALL_AGENT_TELEKOM_PASSWORD]]
-```
+No password is configured: Asterisk registers as `anonymous@t-online.de` and Telekom
+identifies the home access line itself. If registration is rejected, add
+`TELEKOM_AUTH_USER` and `TELEKOM_PASSWORD` to the stack environment, from the Telekom
+"Zugangsdaten" letter or the e-mail login.
 
-`TELEKOM_AUTH_USER` is usually the number in national form (`030...`) or `+49...`;
-the password is the "persönliches Kennwort" / `...@t-online.de` login from the Telekom
-"Zugangsdaten" letter. With "Easy Login" enabled the line itself identifies you.
-
-The page "Новый звонок" shows whether the line is registered. Make the first real call
-to a number you control.
+The app logs `telephone line` with the registration state on every change, and the page
+"Новый звонок" shows it. Incoming calls are left ringing, never answered or declined.
+Make the first real call to a number you control.
 
 ## Rules the code enforces
 

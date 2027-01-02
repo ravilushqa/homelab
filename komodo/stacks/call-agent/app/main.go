@@ -102,6 +102,7 @@ func run(log *slog.Logger, addr string) error {
 		defer ln.Close()
 		go func() { _ = ast.Serve(ln) }()
 		m.Phone, server.Reg = ast, ast.Registered
+		go watchRegistration(ctx, log, ast.Registered, 30*time.Second)
 	}
 
 	if env("AUTH_DISABLED", "false") == "true" {
@@ -173,4 +174,28 @@ func interrupted(s *Store) error {
 		}
 	}
 	return nil
+}
+
+// watchRegistration logs every change of the trunk's state, without the number.
+func watchRegistration(ctx context.Context, log *slog.Logger, registered func(context.Context) (bool, error), every time.Duration) {
+	tick := time.NewTicker(every)
+	defer tick.Stop()
+	last := ""
+	for {
+		select {
+		case <-tick.C:
+		case <-ctx.Done():
+			return
+		}
+		state := "not registered"
+		if ok, err := registered(ctx); err != nil {
+			state = "asterisk unreachable"
+		} else if ok {
+			state = "registered"
+		}
+		if state != last {
+			log.Info("telephone line", "state", state)
+			last = state
+		}
+	}
 }
