@@ -1,8 +1,14 @@
 #!/bin/bash
 # Renders the config templates with the secrets from the environment. Nothing is echoed.
 set -euo pipefail
-: "${AMI_SECRET:?}" "${TELEKOM_NUMBER:?}" "${TELEKOM_PASSWORD:?}"
-export TELEKOM_AUTH_USER="${TELEKOM_AUTH_USER:-$TELEKOM_NUMBER}"
+: "${AMI_SECRET:?}" "${TELEKOM_NUMBER:?}"
+# Without a password, sign in as the line itself: Telekom identifies its own
+# access line and ignores what is sent with this user name.
+if [ -z "${TELEKOM_PASSWORD:-}" ]; then
+  TELEKOM_AUTH_USER=anonymous@t-online.de
+  TELEKOM_PASSWORD=anonymous
+fi
+export TELEKOM_PASSWORD TELEKOM_AUTH_USER="${TELEKOM_AUTH_USER:-$TELEKOM_NUMBER}"
 export TELEKOM_SERVER="${TELEKOM_SERVER:-tel.t-online.de}"
 export TELEKOM_VERIFY_TLS="${TELEKOM_VERIFY_TLS:-yes}"
 # ";" starts a comment in Asterisk config files

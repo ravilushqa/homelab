@@ -275,7 +275,7 @@ Application stacks:
 - `bytestash` — snippet manager at `bytestash.ravil.space`
 - `call-agent` — AI phone calls on the owner's behalf at `calls.ravil.space` (Go + Gemini Live, built on the host from
   `komodo/stacks/call-agent/`; signs in at PocketID itself, owner only). The `phone` compose profile adds an Asterisk
-  that registers at `tel.t-online.de` (outbound only, no published ports); off until the Telekom secrets exist
+  that registers at `tel.t-online.de` (outbound only, no published ports; incoming calls are never answered)
 - `changedetection` — website change monitoring at `changedetection.ravil.space` (migrated from LXC 106)
 - `cloudflare-ddns` — keeps `*.ravil.space` on the dynamic public IPv4 (reuses the Traefik ACME token `CF_DNS_API_TOKEN`)
 - `deeptutor` — DeepTutor AI tutor at `deeptutor.ravil.space` (OpenRouter models)
