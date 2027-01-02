@@ -74,7 +74,9 @@ Make the first real call to a number you control.
 ./asterisk/test/run.sh            # real Asterisk: TLS registration, SRTP call, DTMF
 ```
 
-Logs contain call ids, results, durations and costs: no numbers, names or transcripts.
+Logs contain call ids, results, durations and costs: no numbers, names or transcripts. For
+phone calls they also show how the other side's audio arrived (`callee speech`, `model
+heard` with a character count, `model interrupted`, `callee audio` totals).
 
 Roll back: revert the merge commit (the deploy workflow removes the stack; the `data`
 volume stays).
