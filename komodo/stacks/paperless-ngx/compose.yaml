@@ -139,7 +139,7 @@ services:
   # MCP server for Claude (claude.ai custom connector). It acts as the Paperless user claude-mcp,
   # which sees every document: keep the Pocket ID client restricted.
   paperless-mcp:
-    image: ghcr.io/gardenbaum/mcp-server-paperless:0.6.2@sha256:5b1004ba8d52e41b3a8c0f088092a22ccdd696e2e46d5feb6abc72e3c48a4fc2
+    image: ghcr.io/gardenbaum/mcp-server-paperless:0.6.3@sha256:3d54a8e1fc657c51b5efca3d1e0dafdc3c11b3be71053eef1b18067844e02aff
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
