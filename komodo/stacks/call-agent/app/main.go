@@ -118,6 +118,14 @@ func run(log *slog.Logger, addr string) error {
 	}
 
 	go func() {
+		if err := CheckLive(ctx, ai); err != nil {
+			log.Error("gemini live check failed", "err", err)
+			return
+		}
+		log.Info("gemini live check passed")
+	}()
+
+	go func() {
 		tick := time.NewTicker(time.Hour)
 		defer tick.Stop()
 		for {

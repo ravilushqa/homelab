@@ -59,9 +59,10 @@ to a number you control.
   (<https://mg.guelker.eu/blog/2025/voip-telekom.html>): TLS 1.2, SDES-SRTP over UDP, no
   `mediasec` since 2024, registration refresh under 600 s, no port forwarding. That guide
   runs Asterisk on the router; here it sits behind NAT, which is the untested part.
-- **Gemini not exercised with a real key.** Models are `gemini-live-1` (Google's
-  recommended production Live model) and `gemini-3.8-flash`; prices in `app/main.go` are
-  from the price list of 2027-01-02. The cost shown is an estimate.
+- **Gemini.** Models are `gemini-live-1` (Google's recommended production Live model) and
+  `gemini-3.8-flash`; prices in `app/main.go` are from the price list of 2027-01-02. The
+  cost shown is an estimate. On start-up the app opens one short Live session and logs
+  `gemini live check passed` or the error.
 - DTMF is sent (verified towards an echoing callee), but did not arrive at a test
   callee that only listened. Check a real phone menu before relying on it. Keys pressed
   by the other side are not reported to the app.

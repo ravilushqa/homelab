@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 
 	"google.golang.org/genai"
 )
@@ -23,7 +24,9 @@ type Gemini struct {
 }
 
 func NewGemini(ctx context.Context, key, liveModel, textModel, voice string, p Prices) (*Gemini, error) {
-	client, err := genai.NewClient(ctx, &genai.ClientConfig{APIKey: key, Backend: genai.BackendGeminiAPI})
+	// The SDK defaults to v1, which has no Live endpoint: the handshake gets a 404.
+	client, err := genai.NewClient(ctx, &genai.ClientConfig{APIKey: key, Backend: genai.BackendGeminiAPI,
+		HTTPOptions: genai.HTTPOptions{APIVersion: "v1beta"}})
 	if err != nil {
 		return nil, err
 	}
@@ -188,3 +191,29 @@ func (l *geminiSession) Recv() (LiveEvent, error) {
 }
 
 func (l *geminiSession) Close() error { return l.s.Close() }
+
+// CheckLive opens a Live session with the real setup message and waits for the
+// model to speak, so that a wrong key, model or config shows up in the log at
+// start-up and not in the first call.
+func CheckLive(ctx context.Context, ai AI) error {
+	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	live, err := ai.Live(ctx, "This is a connection test. Answer with one word.", "de")
+	if err != nil {
+		return err
+	}
+	defer live.Close()
+	defer context.AfterFunc(ctx, func() { _ = live.Close() })() // Recv takes no context
+	if err := live.SendText("Sag OK."); err != nil {
+		return err
+	}
+	for {
+		ev, err := live.Recv()
+		if err != nil {
+			return err
+		}
+		if len(ev.Audio) > 0 {
+			return nil
+		}
+	}
+}
