@@ -377,7 +377,7 @@ and is referenced by the Traefik `oidc-auth` middleware, Komodo, Proxmox/PBS SSO
   scrape (`grafana-cloud/traefik.alloy`, metrics on `komodo.lan:8081`, `job="traefik"`, per-service labels only).
 - Dashboards kept in git: `grafana-cloud/` (e.g. `crowdsec-dashboard.json`, uid `crowdsec-homelab`).
 - Alerts are Grafana-managed rules in the `alerts` folder (uid `f8sl7f`) sent to the `Botya` Telegram contact point.
-  `grafana-cloud/traefik-alerts.json` is the `traefik` rule group (certificate expiry, per-service 5xx ratio, missing
+  `grafana-cloud/traefik-alerts.json` is the `traefik` rule group (certificate expiry, per-service 5xx ratio without 501, missing
   scrape), applied with `PUT /api/v1/provisioning/folder/f8sl7f/rule-groups/traefik` and `X-Disable-Provenance: true`
   so the rules stay editable in the UI.
 

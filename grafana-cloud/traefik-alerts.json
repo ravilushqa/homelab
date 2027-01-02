@@ -78,7 +78,7 @@
           "datasourceUid": "grafanacloud-prom",
           "model": {
             "refId": "A",
-            "expr": "(sum by (service) (rate(traefik_service_requests_total{code=~\"5..\"}[10m])) / sum by (service) (rate(traefik_service_requests_total[10m]))) and sum by (service) (rate(traefik_service_requests_total[10m])) > 0.05",
+            "expr": "(sum by (service) (rate(traefik_service_requests_total{code=~\"5..\",code!=\"501\"}[10m])) / sum by (service) (rate(traefik_service_requests_total[10m]))) and sum by (service) (rate(traefik_service_requests_total[10m])) > 0.05",
             "instant": true,
             "range": false
           }
@@ -116,7 +116,7 @@
       "for": "10m",
       "annotations": {
         "summary": "{{ $labels.service }} answers 5xx to {{ humanizePercentage $values.A.Value }} of requests",
-        "description": "Over 5% of a service's responses are 5xx for 10m. Services under 0.05 req/s (30 requests per 10m) are ignored so a single 502 on an idle service doesn't alert."
+        "description": "Over 5% of a service's responses are 5xx for 10m. 501 is not counted: it means an unsupported feature (e.g. license-gated Mattermost endpoints), not a failing service. Services under 0.05 req/s (30 requests per 10m) are ignored so a single 502 on an idle service doesn't alert."
       },
       "notification_settings": {
         "receiver": "Botya"
