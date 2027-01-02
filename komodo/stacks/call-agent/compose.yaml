@@ -3,7 +3,6 @@
 services:
   call-agent:
     build: ./app
-    image: homelab/call-agent:local
     container_name: call-agent
     restart: unless-stopped
     environment:
@@ -50,7 +49,6 @@ services:
   asterisk:
     profiles: [phone]
     build: ./asterisk
-    image: homelab/call-agent-asterisk:local
     container_name: call-agent-asterisk
     restart: unless-stopped
     environment:
