@@ -61,7 +61,7 @@ func TestAsteriskDialAudioDTMF(t *testing.T) {
 		}
 	}
 	o := next()
-	if o.Get("Channel") != "PJSIP/+49301234567@telekom" || o.Get("Application") != "Dial" || !strings.HasPrefix(o.Get("Data"), "AudioSocket/") {
+	if o.Get("Channel") != "PJSIP/+49301234567@telekom" || o.Get("Application") != "Dial" || !strings.HasPrefix(o.Get("Data"), "AudioSocket/") || !strings.HasSuffix(o.Get("Data"), "/c(slin)") {
 		t.Fatalf("originate: %v", o)
 	}
 	event := func(kind LegEventKind) LegEvent {
