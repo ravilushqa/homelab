@@ -55,7 +55,7 @@ services:
       traefik.enable: "false"
 
   database:
-    image: pgvector/pgvector:0.8.7-pg16
+    image: pgvector/pgvector:1.0.0-pg16
     restart: unless-stopped
     environment:
       POSTGRES_DB: postgres
@@ -70,7 +70,7 @@ services:
       retries: 5
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     restart: unless-stopped
     volumes:
       - honcho-redis:/data
