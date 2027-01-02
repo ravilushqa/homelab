@@ -273,6 +273,9 @@ Application stacks:
 
 - `audiobooks-arr` — Audiobookshelf (audiobook server at `audiobooks.ravil.space`, native OIDC; reads the SMB library `/mnt/audiobooks` and finished downloads from `/mnt/torrents/audiobooks`), AudioBookRequest (`abr.ravil.space`), Questarr (games *arr at `games.ravil.space`: IGDB search, grabs through Prowlarr into qBittorrent category `games`, no import), Prowlarr (`prowlarr.ravil.space`; a custom Cardigann definition for love-games1.net, queried only through xray via a Prowlarr indexer proxy), FlareSolverr (Cloudflare challenge solver reachable only by Prowlarr, no route) and qBittorrent (`qbit.ravil.space`); torrent traffic leaves only through an xray VLESS client (qBittorrent is on an internal-only network); downloads (audiobooks, games) go to `/mnt/torrents`, the fileserver's SMB-shared raid1 subvol; the `VPN Gate` check (PRs and before deploy) and qBittorrent's `vpn-guard.sh` entrypoint (refuses to start with a route out) keep it that way
 - `bytestash` — snippet manager at `bytestash.ravil.space`
+- `call-agent` — AI phone calls on the owner's behalf at `calls.ravil.space` (Go + Gemini Live, built on the host from
+  `komodo/stacks/call-agent/`; signs in at PocketID itself, owner only). The `phone` compose profile adds an Asterisk
+  that registers at `tel.t-online.de` (outbound only, no published ports); off until the Telekom secrets exist
 - `changedetection` — website change monitoring at `changedetection.ravil.space` (migrated from LXC 106)
 - `cloudflare-ddns` — keeps `*.ravil.space` on the dynamic public IPv4 (reuses the Traefik ACME token `CF_DNS_API_TOKEN`)
 - `deeptutor` — DeepTutor AI tutor at `deeptutor.ravil.space` (OpenRouter models)

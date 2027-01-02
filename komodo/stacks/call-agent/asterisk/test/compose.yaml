@@ -1,0 +1,29 @@
+# Integration test: our Asterisk registers at a fake provider (a second Asterisk)
+# over TLS, then the Go code places a call with SRTP audio and DTMF through it.
+# Run: docker compose -f asterisk/test/compose.yaml up --build --abort-on-container-exit --exit-code-from test
+services:
+  provider:
+    build: ..
+    entrypoint: ["/bin/bash", "/test/provider.sh"]
+    volumes:
+      - ./:/test:ro
+  asterisk:
+    build: ..
+    environment:
+      AMI_SECRET: test-ami
+      TELEKOM_NUMBER: "+49300000000"
+      TELEKOM_PASSWORD: test-pass
+      TELEKOM_SERVER: provider
+      TELEKOM_VERIFY_TLS: "no"
+    depends_on: [provider]
+  test:
+    image: golang:1.27-alpine
+    working_dir: /src
+    environment:
+      CGO_ENABLED: "0"
+      ASTERISK_AMI: asterisk:5038
+      AUDIOSOCKET_ADVERTISE: test:9092
+    volumes:
+      - ../../app:/src:ro
+    command: go test -count=1 -tags=integration -run Integration -v .
+    depends_on: [asterisk]

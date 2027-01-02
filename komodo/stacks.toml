@@ -552,3 +552,25 @@ HERMES_API_KEY = [[AGENT_HUB_HERMES_API_KEY]]
 CLAUDE_ROUTINE_TOKEN = [[AGENT_HUB_CLAUDE_ROUTINE_TOKEN]]
 HUB_GITHUB_TOKEN = [[AGENT_HUB_GITHUB_TOKEN]]
 """
+
+[[stack]]
+name = "call-agent"
+description = "AI agent that makes phone calls over the home Telekom line (Gemini Live + Asterisk)"
+tags = ["ai", "tools"]
+[stack.config]
+server_id = "Local"
+repo = "ravilushqa/homelab"
+branch = "main"
+run_directory = "komodo/stacks/call-agent"
+# Built from source on the host.
+run_build = true
+# Rehearsal mode only. To enable the phone line, set PHONE_ENABLED = true and
+# COMPOSE_PROFILES = phone and add AMI_SECRET / TELEKOM_* (see the stack README).
+environment = """
+GEMINI_API_KEY = [[GEMINI_API_KEY]]
+OWNER_NAME = [[CALL_AGENT_OWNER_NAME]]
+OWNER_EMAIL = [[CALL_AGENT_OWNER_EMAIL]]
+OIDC_CLIENT_ID = [[CALL_AGENT_OIDC_CLIENT_ID]]
+OIDC_CLIENT_SECRET = [[CALL_AGENT_OIDC_CLIENT_SECRET]]
+PHONE_ENABLED = false
+"""
