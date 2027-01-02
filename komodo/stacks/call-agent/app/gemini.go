@@ -99,7 +99,7 @@ func (g *Gemini) Plan(ctx context.Context, c *Call) (Plan, float64, error) {
 func (g *Gemini) Summarize(ctx context.Context, c *Call, lines []Line) (Summary, float64, error) {
 	var s Summary
 	outcome := &genai.Schema{Type: genai.TypeString, Enum: []string{"success", "partial", "failed"}}
-	text, cost, err := g.generate(ctx, summaryPrompt, taskBrief(c)+"\n\nTranscript:\n"+renderLines(lines),
+	text, cost, err := g.generate(ctx, summaryPrompt, taskBrief(c)+"\nDate of the call: "+callDate(c.CreatedAt)+"\n\nTranscript:\n"+renderLines(lines),
 		object(map[string]*genai.Schema{"outcome": outcome, "done": str, "answers": strs, "agreements": strs,
 			"deadlines": strs, "next_actions": strs, "open_questions": strs}))
 	if err != nil {

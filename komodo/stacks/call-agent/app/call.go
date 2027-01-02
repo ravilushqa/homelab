@@ -502,7 +502,7 @@ loop:
 				s.addLine("owner", cmd.Text)
 				answerQuestion(cmd.Text)
 			case "say": // manual rehearsal: the owner plays the other side
-				if s.call.Mode != "phone" && s.live != nil {
+				if s.call.Mode == "sim_manual" && s.live != nil {
 					s.addLine("callee", cmd.Text)
 					_ = s.live.SendText(cmd.Text)
 				}
