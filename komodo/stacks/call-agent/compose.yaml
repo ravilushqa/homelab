@@ -15,8 +15,8 @@ services:
       PUBLIC_URL: https://calls.ravil.space
       PHONE_ENABLED: ${PHONE_ENABLED:-false}
       AMI_SECRET: ${AMI_SECRET:-}
-      LIVE_MODEL: gemini-3.8-live
-      TEXT_MODEL: gemini-3.7-flash
+      LIVE_MODEL: gemini-live-1
+      TEXT_MODEL: gemini-3.8-flash
       MAX_CALL_SECONDS: 600
       DAILY_CALL_LIMIT: 10
       MONTHLY_BUDGET_USD: 10

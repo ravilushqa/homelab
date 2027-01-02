@@ -73,9 +73,10 @@ func run(log *slog.Logger, addr string) error {
 		return err
 	}
 	ai, err := NewGemini(ctx, os.Getenv("GEMINI_API_KEY"),
-		env("LIVE_MODEL", "gemini-3.8-live"), env("TEXT_MODEL", "gemini-3.7-flash"), env("VOICE", "Kore"),
+		env("LIVE_MODEL", "gemini-live-1"), env("TEXT_MODEL", "gemini-3.8-flash"), env("VOICE", "Kore"),
 		Prices{TextIn: envFloat("PRICE_TEXT_IN", 0.75), TextOut: envFloat("PRICE_TEXT_OUT", 4.5),
-			AudioIn: envFloat("PRICE_AUDIO_IN", 3), AudioOut: envFloat("PRICE_AUDIO_OUT", 12)})
+			AudioIn: envFloat("PRICE_AUDIO_IN", 3), AudioOut: envFloat("PRICE_AUDIO_OUT", 12),
+			PlanIn: envFloat("PRICE_PLAN_IN", 1.5), PlanOut: envFloat("PRICE_PLAN_OUT", 7.5)})
 	if err != nil {
 		return err
 	}

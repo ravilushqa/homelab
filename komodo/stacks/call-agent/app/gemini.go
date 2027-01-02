@@ -9,8 +9,10 @@ import (
 	"google.golang.org/genai"
 )
 
-// Prices are USD per 1M tokens. They only drive the estimate and the budget limit.
-type Prices struct{ TextIn, TextOut, AudioIn, AudioOut float64 }
+// Prices are USD per 1M tokens (https://ai.google.dev/gemini-api/docs/pricing).
+// TextIn..AudioOut are the live model's, PlanIn/PlanOut the text model's. They
+// only drive the estimate and the budget limit.
+type Prices struct{ TextIn, TextOut, AudioIn, AudioOut, PlanIn, PlanOut float64 }
 
 type Gemini struct {
 	client    *genai.Client
@@ -63,7 +65,7 @@ func (g *Gemini) generate(ctx context.Context, system, user string, schema *gena
 	}
 	cost := 0.0
 	if u := resp.UsageMetadata; u != nil {
-		cost = (float64(u.PromptTokenCount)*g.prices.TextIn + float64(u.CandidatesTokenCount+u.ThoughtsTokenCount)*g.prices.TextOut) / 1e6
+		cost = (float64(u.PromptTokenCount)*g.prices.PlanIn + float64(u.CandidatesTokenCount+u.ThoughtsTokenCount)*g.prices.PlanOut) / 1e6
 	}
 	return strings.TrimSpace(resp.Text()), cost, nil
 }
@@ -112,7 +114,8 @@ func (g *Gemini) Live(ctx context.Context, system, language string) (LiveSession
 	digits := &genai.Schema{Type: genai.TypeString, Description: "Keys to press: 0-9, * and #"}
 	boolean := &genai.Schema{Type: genai.TypeBoolean}
 	fn := func(name, desc string, props map[string]*genai.Schema) *genai.FunctionDeclaration {
-		return &genai.FunctionDeclaration{Name: name, Description: desc, Parameters: object(props)}
+		// Blocking: the model waits for the result (consent must be recorded before it goes on).
+		return &genai.FunctionDeclaration{Name: name, Description: desc, Parameters: object(props), Behavior: genai.BehaviorBlocking}
 	}
 	session, err := g.client.Live.Connect(ctx, g.liveModel, &genai.LiveConnectConfig{
 		ResponseModalities:       []genai.Modality{genai.ModalityAudio},

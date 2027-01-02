@@ -35,6 +35,10 @@ TELEKOM_AUTH_USER = [[CALL_AGENT_TELEKOM_AUTH_USER]]
 TELEKOM_PASSWORD = [[CALL_AGENT_TELEKOM_PASSWORD]]
 ```
 
+`TELEKOM_AUTH_USER` is usually the number in national form (`030...`) or `+49...`;
+the password is the "persönliches Kennwort" / `...@t-online.de` login from the Telekom
+"Zugangsdaten" letter. With "Easy Login" enabled the line itself identifies you.
+
 The page "Новый звонок" shows whether the line is registered. Make the first real call
 to a number you control.
 
@@ -51,11 +55,13 @@ to a number you control.
 ## Known limitations
 
 - **Not verified against Telekom.** Registration, SRTP and audio are tested against a
-  second Asterisk only. Telekom-specific needs (e.g. `mediasec` headers, the auth user
-  format, NAT handling of RTP) may require changes.
-- **Gemini Live not exercised with a real key.** Model ids and prices are defaults in
-  `compose.yaml` / `app/main.go`; check them against the current price list. The cost is
-  an estimate.
+  second Asterisk only. The settings follow a 2025 guide citing Telekom's 1TR119
+  (<https://mg.guelker.eu/blog/2025/voip-telekom.html>): TLS 1.2, SDES-SRTP over UDP, no
+  `mediasec` since 2024, registration refresh under 600 s, no port forwarding. That guide
+  runs Asterisk on the router; here it sits behind NAT, which is the untested part.
+- **Gemini not exercised with a real key.** Models are `gemini-live-1` (Google's
+  recommended production Live model) and `gemini-3.8-flash`; prices in `app/main.go` are
+  from the price list of 2027-01-02. The cost shown is an estimate.
 - DTMF is sent (verified towards an echoing callee), but did not arrive at a test
   callee that only listened. Check a real phone menu before relying on it. Keys pressed
   by the other side are not reported to the app.
