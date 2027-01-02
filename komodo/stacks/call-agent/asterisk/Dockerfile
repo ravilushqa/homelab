@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 RUN apt-get update \
   && apt-get install -y --no-install-recommends asterisk asterisk-modules ca-certificates gettext-base openssl \
   && rm -rf /var/lib/apt/lists/* /etc/asterisk/*
