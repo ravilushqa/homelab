@@ -117,7 +117,7 @@ async function live(id, call) {
     h("div", { class: "row" },
       h("button", { class: "danger", onclick: act(() => send("hangup")) }, "Завершить звонок"),
       call.mode === "phone" && h("button", { onclick: act(takeover) }, "Взять разговор на себя")),
-    question, log, partial, call.mode !== "phone" && textForm("Реплика за собеседника", "say"));
+    question, log, partial, call.mode === "sim_manual" && textForm("Реплика за собеседника", "say"));
   const es = new EventSource(`/api/calls/${id}/events`);
   // A reconnect replays the whole conversation.
   es.onopen = () => log.replaceChildren();
