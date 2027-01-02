@@ -121,12 +121,16 @@ func (g *Gemini) Live(ctx context.Context, system, language string) (LiveSession
 		return &genai.FunctionDeclaration{Name: name, Description: desc, Parameters: object(props), Behavior: genai.BehaviorBlocking}
 	}
 	session, err := g.client.Live.Connect(ctx, g.liveModel, &genai.LiveConnectConfig{
-		ResponseModalities:       []genai.Modality{genai.ModalityAudio},
-		SystemInstruction:        genai.NewContentFromText(system, genai.RoleUser),
-		InputAudioTranscription:  &genai.AudioTranscriptionConfig{},
+		ResponseModalities: []genai.Modality{genai.ModalityAudio},
+		SystemInstruction:  genai.NewContentFromText(system, genai.RoleUser),
+		// Without a hint the language of narrow-band telephone audio is guessed.
+		InputAudioTranscription:  &genai.AudioTranscriptionConfig{LanguageCodes: []string{locales[language]}},
 		OutputAudioTranscription: &genai.AudioTranscriptionConfig{},
 		SpeechConfig: &genai.SpeechConfig{VoiceConfig: &genai.VoiceConfig{
 			PrebuiltVoiceConfig: &genai.PrebuiltVoiceConfig{VoiceName: g.voice}}},
+		// Let people pause inside a sentence before the model takes its turn.
+		RealtimeInputConfig: &genai.RealtimeInputConfig{AutomaticActivityDetection: &genai.AutomaticActivityDetection{
+			EndOfSpeechSensitivity: genai.EndSensitivityLow, SilenceDurationMs: genai.Ptr[int32](800)}},
 		ContextWindowCompression: &genai.ContextWindowCompressionConfig{SlidingWindow: &genai.SlidingWindow{}},
 		Tools: []*genai.Tool{{FunctionDeclarations: []*genai.FunctionDeclaration{
 			fn("record_consent", "Record the other person's answer to whether the conversation may be transcribed and saved.", map[string]*genai.Schema{"granted": boolean}),

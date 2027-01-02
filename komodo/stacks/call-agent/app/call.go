@@ -350,6 +350,7 @@ func (s *Session) run() {
 		failure          string
 		agentTurn        strings.Builder
 	)
+	stats := &audioStats{log: s.m.Log.With("call", s.call.ID)}
 	answerQuestion := func(answer string) {
 		if pendingQuestion == nil || s.live == nil {
 			return
@@ -380,6 +381,7 @@ loop:
 					_ = s.live.SendText(greeting)
 				}
 			case LegAudio:
+				stats.incoming(e.Audio, time.Now())
 				if s.status == "takeover" {
 					s.mu.Lock()
 					if s.listener != nil {
@@ -412,15 +414,19 @@ loop:
 			ev := r.ev
 			s.spend(ev.CostUSD)
 			if ev.Interrupted {
+				stats.interrupted(time.Now())
 				s.leg.Flush()
 				agentTurn.Reset()
 			}
 			if len(ev.Audio) > 0 {
-				s.leg.Play(s.down.Write(ev.Audio))
+				pcm := s.down.Write(ev.Audio)
+				stats.play(len(pcm), time.Now())
+				s.leg.Play(pcm)
 			}
 			if s.call.Mode == "phone" {
 				if ev.CalleeText != "" {
 					s.spoke = true
+					stats.heard(len([]rune(ev.CalleeText)), time.Now())
 				}
 				s.transcribe("callee", ev.CalleeText)
 			}
@@ -551,6 +557,7 @@ loop:
 		}
 	}
 
+	stats.done()
 	s.flushPartial()
 	s.leg.Hangup()
 	close(s.done)
