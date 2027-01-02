@@ -16,7 +16,7 @@ call at a time Asterisk can hand the audio straight to the Go service.
 
 1. PocketID: create an OIDC client, callback `https://calls.ravil.space/auth/callback`,
    restricted to your user.
-2. Komodo variables/secrets: `CALL_AGENT_GEMINI_API_KEY` (paid-tier key),
+2. Komodo variables/secrets (the Gemini key is the shared `GEMINI_API_KEY`):
    `CALL_AGENT_OWNER_NAME` (how the agent names you), `CALL_AGENT_OWNER_EMAIL`,
    `CALL_AGENT_OIDC_CLIENT_ID`, `CALL_AGENT_OIDC_CLIENT_SECRET`.
 3. Merge to `main`. In the UI pick a rehearsal mode: the other side is played by a
