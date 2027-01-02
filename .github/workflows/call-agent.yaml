@@ -1,0 +1,20 @@
+name: Call Agent
+
+on:
+  pull_request:
+    paths:
+      - 'komodo/stacks/call-agent/**'
+      - '.github/workflows/call-agent.yaml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: komodo/stacks/call-agent/app/go.mod
+          cache-dependency-path: komodo/stacks/call-agent/app/go.sum
+      - run: go test -race ./...
+        working-directory: komodo/stacks/call-agent/app
+      - run: ./komodo/stacks/call-agent/asterisk/test/run.sh

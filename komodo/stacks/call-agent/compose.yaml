@@ -1,0 +1,72 @@
+# call-agent: calls German landline/mobile numbers over the home Telekom line and
+# talks with Gemini Live. Source: app/ and asterisk/. Docs: README.md.
+services:
+  call-agent:
+    build: ./app
+    image: homelab/call-agent:local
+    container_name: call-agent
+    restart: unless-stopped
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY is required}
+      OWNER_NAME: ${OWNER_NAME:?OWNER_NAME is required}
+      OWNER_EMAIL: ${OWNER_EMAIL:?OWNER_EMAIL is required}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?OIDC_CLIENT_ID is required}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?OIDC_CLIENT_SECRET is required}
+      PUBLIC_URL: https://calls.ravil.space
+      PHONE_ENABLED: ${PHONE_ENABLED:-false}
+      AMI_SECRET: ${AMI_SECRET:-}
+      LIVE_MODEL: gemini-3.8-live
+      TEXT_MODEL: gemini-3.7-flash
+      MAX_CALL_SECONDS: 600
+      DAILY_CALL_LIMIT: 10
+      MONTHLY_BUDGET_USD: 10
+      TZ: Europe/Berlin
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks:
+      - traefik
+      - voice
+    healthcheck:
+      test: ["CMD", "/call-agent", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      # No Traefik OIDC middleware: the app signs in at PocketID itself and admits
+      # only OWNER_EMAIL, so other containers on this network can't skip the login.
+      - "traefik.http.routers.call-agent.rule=Host(`calls.ravil.space`)"
+      - "traefik.http.routers.call-agent.entrypoints=websecure"
+      - "traefik.http.routers.call-agent.tls.certresolver=cloudflare"
+      - "traefik.http.services.call-agent.loadbalancer.server.port=8080"
+      - "traefik.docker.network=traefik_default"
+
+  # Starts only with COMPOSE_PROFILES=phone, once the Telekom credentials exist.
+  asterisk:
+    profiles: [phone]
+    build: ./asterisk
+    image: homelab/call-agent-asterisk:local
+    container_name: call-agent-asterisk
+    restart: unless-stopped
+    environment:
+      AMI_SECRET: ${AMI_SECRET:-}
+      TELEKOM_NUMBER: ${TELEKOM_NUMBER:-}
+      TELEKOM_AUTH_USER: ${TELEKOM_AUTH_USER:-}
+      TELEKOM_PASSWORD: ${TELEKOM_PASSWORD:-}
+    # No published ports: SIP and RTP are opened from inside, nothing listens outside.
+    networks:
+      - voice
+
+volumes:
+  data:
+
+networks:
+  voice:
+  traefik:
+    name: traefik_default
+    external: true

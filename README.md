@@ -56,6 +56,7 @@ flowchart LR
 - [Mattermost](https://mattermost.com/) — team chat.
 - [OpenHands](https://github.com/All-Hands-AI/OpenHands) — AI coding environment.
 - [LLM Council](https://github.com/karpathy/llm-council) — multi-model OpenRouter web app.
+- [Call Agent](komodo/stacks/call-agent/README.md) — AI phone calls on my behalf over the home Telekom line (own code: Go, Gemini Live, Asterisk).
 - [DeepTutor](https://github.com/HKUDS/DeepTutor) — AI tutor (German B1 prep).
 - [Change Detection](https://changedetection.io/) — website change monitoring.
 - [Free Games Claimer](https://github.com/vogler/free-games-claimer) — claims free Epic/GOG games.
